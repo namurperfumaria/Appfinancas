@@ -1,0 +1,2088 @@
+{
+ "versao": "1.0",
+ "moeda": "BRL",
+ "fuso": "America/Sao_Paulo",
+ "observacoes": "Aplicar após normalização (maiúsculas, sem acentos, sem prefixos de adquirente PAG*/MP*/STONE*/PICPAY*). Ordem: regra do usuário > 'comeca' > 'contem' com padrão mais longo. Padrões curtos/ambíguos (EXTRA, RAIA, TIM, LCI, LCA, JCP, IOF, VIVO, CAFE, MERCADO, SKY) devem casar como palavra inteira.",
+ "categorias": [
+  {
+   "id": "receitas",
+   "nome": "Receitas",
+   "tipo": "receita",
+   "grupo503020": "neutro",
+   "cor": "#16A34A",
+   "icone": "trending-up",
+   "subcategorias": [
+    {
+     "id": "receitas.salario",
+     "nome": "Salário"
+    },
+    {
+     "id": "receitas.pro_labore",
+     "nome": "Pró-labore"
+    },
+    {
+     "id": "receitas.distribuicao_lucros",
+     "nome": "Distribuição de lucros"
+    },
+    {
+     "id": "receitas.decimo_ferias",
+     "nome": "13º e férias"
+    },
+    {
+     "id": "receitas.freelance",
+     "nome": "Freelance/serviços"
+    },
+    {
+     "id": "receitas.rendimentos",
+     "nome": "Rendimentos (juros, dividendos, JCP, FII)"
+    },
+    {
+     "id": "receitas.aluguel",
+     "nome": "Aluguel recebido"
+    },
+    {
+     "id": "receitas.reembolso",
+     "nome": "Reembolsos e estornos"
+    },
+    {
+     "id": "receitas.pix_recebido",
+     "nome": "PIX recebido"
+    },
+    {
+     "id": "receitas.restituicao_ir",
+     "nome": "Restituição de IR"
+    },
+    {
+     "id": "receitas.outras",
+     "nome": "Outras receitas"
+    }
+   ]
+  },
+  {
+   "id": "moradia",
+   "nome": "Moradia",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#2563EB",
+   "icone": "home",
+   "subcategorias": [
+    {
+     "id": "moradia.aluguel",
+     "nome": "Aluguel"
+    },
+    {
+     "id": "moradia.condominio",
+     "nome": "Condomínio"
+    },
+    {
+     "id": "moradia.financiamento",
+     "nome": "Financiamento imobiliário"
+    },
+    {
+     "id": "moradia.iptu",
+     "nome": "IPTU"
+    },
+    {
+     "id": "moradia.energia",
+     "nome": "Energia"
+    },
+    {
+     "id": "moradia.agua",
+     "nome": "Água e esgoto"
+    },
+    {
+     "id": "moradia.gas",
+     "nome": "Gás"
+    },
+    {
+     "id": "moradia.internet_tv",
+     "nome": "Internet e TV"
+    },
+    {
+     "id": "moradia.manutencao",
+     "nome": "Manutenção e reparos"
+    },
+    {
+     "id": "moradia.diarista",
+     "nome": "Diarista/empregada"
+    }
+   ]
+  },
+  {
+   "id": "alimentacao",
+   "nome": "Alimentação",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#F97316",
+   "icone": "utensils",
+   "subcategorias": [
+    {
+     "id": "alimentacao.supermercado",
+     "nome": "Supermercado"
+    },
+    {
+     "id": "alimentacao.padaria",
+     "nome": "Padaria e hortifruti"
+    },
+    {
+     "id": "alimentacao.restaurante",
+     "nome": "Restaurante"
+    },
+    {
+     "id": "alimentacao.delivery",
+     "nome": "Delivery"
+    },
+    {
+     "id": "alimentacao.lanches",
+     "nome": "Lanches e café"
+    }
+   ]
+  },
+  {
+   "id": "transporte",
+   "nome": "Transporte",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#0EA5E9",
+   "icone": "car",
+   "subcategorias": [
+    {
+     "id": "transporte.combustivel",
+     "nome": "Combustível"
+    },
+    {
+     "id": "transporte.apps",
+     "nome": "Apps de transporte"
+    },
+    {
+     "id": "transporte.publico",
+     "nome": "Transporte público"
+    },
+    {
+     "id": "transporte.estacionamento",
+     "nome": "Estacionamento"
+    },
+    {
+     "id": "transporte.pedagio",
+     "nome": "Pedágio e tag"
+    },
+    {
+     "id": "transporte.manutencao",
+     "nome": "Manutenção veicular"
+    },
+    {
+     "id": "transporte.ipva",
+     "nome": "IPVA e licenciamento"
+    },
+    {
+     "id": "transporte.seguro",
+     "nome": "Seguro auto"
+    },
+    {
+     "id": "transporte.financiamento",
+     "nome": "Financiamento de veículo"
+    }
+   ]
+  },
+  {
+   "id": "saude",
+   "nome": "Saúde",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#DC2626",
+   "icone": "heart-pulse",
+   "subcategorias": [
+    {
+     "id": "saude.plano",
+     "nome": "Plano de saúde"
+    },
+    {
+     "id": "saude.farmacia",
+     "nome": "Farmácia"
+    },
+    {
+     "id": "saude.consultas",
+     "nome": "Consultas"
+    },
+    {
+     "id": "saude.exames",
+     "nome": "Exames e laboratórios"
+    },
+    {
+     "id": "saude.odontologia",
+     "nome": "Odontologia"
+    },
+    {
+     "id": "saude.academia",
+     "nome": "Academia e bem-estar"
+    },
+    {
+     "id": "saude.terapia",
+     "nome": "Terapia"
+    }
+   ]
+  },
+  {
+   "id": "educacao",
+   "nome": "Educação",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#7C3AED",
+   "icone": "graduation-cap",
+   "subcategorias": [
+    {
+     "id": "educacao.escola",
+     "nome": "Escola"
+    },
+    {
+     "id": "educacao.faculdade",
+     "nome": "Faculdade"
+    },
+    {
+     "id": "educacao.cursos",
+     "nome": "Cursos e idiomas"
+    },
+    {
+     "id": "educacao.livros",
+     "nome": "Livros e material"
+    }
+   ]
+  },
+  {
+   "id": "lazer",
+   "nome": "Lazer",
+   "tipo": "despesa",
+   "grupo503020": "desejos",
+   "cor": "#EC4899",
+   "icone": "party-popper",
+   "subcategorias": [
+    {
+     "id": "lazer.viagens",
+     "nome": "Viagens e hospedagem"
+    },
+    {
+     "id": "lazer.passagens",
+     "nome": "Passagens"
+    },
+    {
+     "id": "lazer.eventos",
+     "nome": "Cinema, shows e eventos"
+    },
+    {
+     "id": "lazer.bares",
+     "nome": "Bares"
+    },
+    {
+     "id": "lazer.hobbies",
+     "nome": "Hobbies"
+    },
+    {
+     "id": "lazer.jogos",
+     "nome": "Jogos"
+    }
+   ]
+  },
+  {
+   "id": "assinaturas",
+   "nome": "Assinaturas",
+   "tipo": "despesa",
+   "grupo503020": "desejos",
+   "cor": "#9333EA",
+   "icone": "repeat",
+   "subcategorias": [
+    {
+     "id": "assinaturas.streaming_video",
+     "nome": "Streaming de vídeo"
+    },
+    {
+     "id": "assinaturas.musica",
+     "nome": "Música"
+    },
+    {
+     "id": "assinaturas.software",
+     "nome": "Software e nuvem"
+    },
+    {
+     "id": "assinaturas.clubes",
+     "nome": "Clubes de assinatura"
+    },
+    {
+     "id": "assinaturas.telefonia",
+     "nome": "Telefonia móvel"
+    }
+   ]
+  },
+  {
+   "id": "compras",
+   "nome": "Compras",
+   "tipo": "despesa",
+   "grupo503020": "desejos",
+   "cor": "#EAB308",
+   "icone": "shopping-bag",
+   "subcategorias": [
+    {
+     "id": "compras.vestuario",
+     "nome": "Vestuário e calçados"
+    },
+    {
+     "id": "compras.eletronicos",
+     "nome": "Eletrônicos"
+    },
+    {
+     "id": "compras.casa",
+     "nome": "Casa e decoração"
+    },
+    {
+     "id": "compras.marketplace",
+     "nome": "Marketplaces"
+    },
+    {
+     "id": "compras.presentes",
+     "nome": "Presentes"
+    }
+   ]
+  },
+  {
+   "id": "cuidados_pessoais",
+   "nome": "Cuidados pessoais",
+   "tipo": "despesa",
+   "grupo503020": "desejos",
+   "cor": "#F472B6",
+   "icone": "sparkles",
+   "subcategorias": [
+    {
+     "id": "cuidados_pessoais.salao",
+     "nome": "Salão e barbearia"
+    },
+    {
+     "id": "cuidados_pessoais.cosmeticos",
+     "nome": "Cosméticos"
+    }
+   ]
+  },
+  {
+   "id": "pets",
+   "nome": "Pets",
+   "tipo": "despesa",
+   "grupo503020": "desejos",
+   "cor": "#A16207",
+   "icone": "paw-print",
+   "subcategorias": [
+    {
+     "id": "pets.petshop",
+     "nome": "Petshop e ração"
+    },
+    {
+     "id": "pets.veterinario",
+     "nome": "Veterinário"
+    }
+   ]
+  },
+  {
+   "id": "filhos",
+   "nome": "Filhos",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#14B8A6",
+   "icone": "baby",
+   "subcategorias": [
+    {
+     "id": "filhos.mesada",
+     "nome": "Mesada"
+    },
+    {
+     "id": "filhos.atividades",
+     "nome": "Atividades extracurriculares"
+    },
+    {
+     "id": "filhos.baba",
+     "nome": "Babá"
+    }
+   ]
+  },
+  {
+   "id": "impostos",
+   "nome": "Impostos e taxas",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#64748B",
+   "icone": "landmark",
+   "subcategorias": [
+    {
+     "id": "impostos.ir",
+     "nome": "Imposto de renda/DARF"
+    },
+    {
+     "id": "impostos.das",
+     "nome": "DAS/INSS"
+    },
+    {
+     "id": "impostos.iof",
+     "nome": "IOF"
+    },
+    {
+     "id": "impostos.tarifas_bancarias",
+     "nome": "Tarifas bancárias"
+    },
+    {
+     "id": "impostos.multas",
+     "nome": "Multas"
+    }
+   ]
+  },
+  {
+   "id": "dividas",
+   "nome": "Dívidas",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#B91C1C",
+   "icone": "credit-card",
+   "subcategorias": [
+    {
+     "id": "dividas.juros",
+     "nome": "Juros e encargos"
+    },
+    {
+     "id": "dividas.rotativo",
+     "nome": "Rotativo do cartão"
+    },
+    {
+     "id": "dividas.emprestimo",
+     "nome": "Empréstimo pessoal"
+    },
+    {
+     "id": "dividas.consignado",
+     "nome": "Consignado"
+    }
+   ]
+  },
+  {
+   "id": "seguros",
+   "nome": "Seguros",
+   "tipo": "despesa",
+   "grupo503020": "necessidades",
+   "cor": "#0F766E",
+   "icone": "shield",
+   "subcategorias": [
+    {
+     "id": "seguros.vida",
+     "nome": "Seguro de vida"
+    },
+    {
+     "id": "seguros.residencial",
+     "nome": "Seguro residencial"
+    }
+   ]
+  },
+  {
+   "id": "doacoes",
+   "nome": "Doações",
+   "tipo": "despesa",
+   "grupo503020": "desejos",
+   "cor": "#BE185D",
+   "icone": "hand-heart",
+   "subcategorias": [
+    {
+     "id": "doacoes.geral",
+     "nome": "Doações e dízimo"
+    }
+   ]
+  },
+  {
+   "id": "investimentos",
+   "nome": "Investimentos",
+   "tipo": "investimento",
+   "grupo503020": "poupanca",
+   "cor": "#15803D",
+   "icone": "piggy-bank",
+   "subcategorias": [
+    {
+     "id": "investimentos.tesouro",
+     "nome": "Tesouro Direto"
+    },
+    {
+     "id": "investimentos.corretora",
+     "nome": "Corretora"
+    },
+    {
+     "id": "investimentos.renda_fixa",
+     "nome": "CDB/LCI/LCA"
+    },
+    {
+     "id": "investimentos.previdencia",
+     "nome": "Previdência"
+    },
+    {
+     "id": "investimentos.cripto",
+     "nome": "Criptoativos"
+    },
+    {
+     "id": "investimentos.consorcio",
+     "nome": "Consórcio"
+    },
+    {
+     "id": "investimentos.resgate",
+     "nome": "Resgate de investimento"
+    }
+   ]
+  },
+  {
+   "id": "transferencias",
+   "nome": "Transferências",
+   "tipo": "transferencia",
+   "grupo503020": "neutro",
+   "cor": "#94A3B8",
+   "icone": "arrow-left-right",
+   "subcategorias": [
+    {
+     "id": "transferencias.entre_contas",
+     "nome": "Entre contas próprias"
+    },
+    {
+     "id": "transferencias.fatura",
+     "nome": "Pagamento de fatura"
+    },
+    {
+     "id": "transferencias.pix_enviado",
+     "nome": "PIX enviado"
+    },
+    {
+     "id": "transferencias.ted_doc",
+     "nome": "TED/DOC"
+    },
+    {
+     "id": "transferencias.saque",
+     "nome": "Saque"
+    }
+   ]
+  },
+  {
+   "id": "a_classificar",
+   "nome": "A classificar",
+   "tipo": "despesa",
+   "grupo503020": "neutro",
+   "cor": "#CBD5E1",
+   "icone": "help-circle",
+   "subcategorias": [
+    {
+     "id": "a_classificar.geral",
+     "nome": "A classificar"
+    }
+   ]
+  }
+ ],
+ "regras": [
+  {
+   "padrao": "PAGTO SALARIO",
+   "tipo": "contem",
+   "categoria": "receitas.salario",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "PAGAMENTO SALARIO",
+   "tipo": "contem",
+   "categoria": "receitas.salario",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "CRED SALARIO",
+   "tipo": "contem",
+   "categoria": "receitas.salario",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "SALARIO",
+   "tipo": "contem",
+   "categoria": "receitas.salario",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "PROVENTOS",
+   "tipo": "contem",
+   "categoria": "receitas.salario",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "FOLHA PAGTO",
+   "tipo": "contem",
+   "categoria": "receitas.salario",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "PRO LABORE",
+   "tipo": "contem",
+   "categoria": "receitas.pro_labore",
+   "estabelecimento": "Empresa própria"
+  },
+  {
+   "padrao": "PRO-LABORE",
+   "tipo": "contem",
+   "categoria": "receitas.pro_labore",
+   "estabelecimento": "Empresa própria"
+  },
+  {
+   "padrao": "DISTRIBUICAO LUCROS",
+   "tipo": "contem",
+   "categoria": "receitas.distribuicao_lucros",
+   "estabelecimento": "Empresa própria"
+  },
+  {
+   "padrao": "13 SALARIO",
+   "tipo": "contem",
+   "categoria": "receitas.decimo_ferias",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "FERIAS",
+   "tipo": "contem",
+   "categoria": "receitas.decimo_ferias",
+   "estabelecimento": "Empregador"
+  },
+  {
+   "padrao": "RENDIMENTO",
+   "tipo": "contem",
+   "categoria": "receitas.rendimentos",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "DIVIDENDOS",
+   "tipo": "contem",
+   "categoria": "receitas.rendimentos",
+   "estabelecimento": "Corretora"
+  },
+  {
+   "padrao": "JUROS S/CAPITAL",
+   "tipo": "contem",
+   "categoria": "receitas.rendimentos",
+   "estabelecimento": "Corretora"
+  },
+  {
+   "padrao": "JCP",
+   "tipo": "contem",
+   "categoria": "receitas.rendimentos",
+   "estabelecimento": "Corretora"
+  },
+  {
+   "padrao": "REST IRPF",
+   "tipo": "contem",
+   "categoria": "receitas.restituicao_ir",
+   "estabelecimento": "Receita Federal"
+  },
+  {
+   "padrao": "ESTORNO",
+   "tipo": "contem",
+   "categoria": "receitas.reembolso",
+   "estabelecimento": "Estorno"
+  },
+  {
+   "padrao": "PIX RECEBIDO",
+   "tipo": "contem",
+   "categoria": "receitas.pix_recebido",
+   "estabelecimento": "PIX recebido"
+  },
+  {
+   "padrao": "TRANSF RECEBIDA",
+   "tipo": "contem",
+   "categoria": "receitas.pix_recebido",
+   "estabelecimento": "Transferência recebida"
+  },
+  {
+   "padrao": "PIX ENVIADO",
+   "tipo": "contem",
+   "categoria": "transferencias.pix_enviado",
+   "estabelecimento": "PIX enviado"
+  },
+  {
+   "padrao": "PIX TRANSF",
+   "tipo": "contem",
+   "categoria": "transferencias.pix_enviado",
+   "estabelecimento": "PIX enviado"
+  },
+  {
+   "padrao": "TED ENVIADA",
+   "tipo": "contem",
+   "categoria": "transferencias.ted_doc",
+   "estabelecimento": "TED"
+  },
+  {
+   "padrao": "DOC ENVIADO",
+   "tipo": "contem",
+   "categoria": "transferencias.ted_doc",
+   "estabelecimento": "DOC"
+  },
+  {
+   "padrao": "PAGAMENTO FATURA",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PGTO FATURA",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PAGAMENTO RECEBIDO",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "SAQUE",
+   "tipo": "contem",
+   "categoria": "transferencias.saque",
+   "estabelecimento": "Saque"
+  },
+  {
+   "padrao": "TRANSF ENTRE CONTAS",
+   "tipo": "contem",
+   "categoria": "transferencias.entre_contas",
+   "estabelecimento": "Conta própria"
+  },
+  {
+   "padrao": "IOF",
+   "tipo": "contem",
+   "categoria": "impostos.iof",
+   "estabelecimento": "IOF"
+  },
+  {
+   "padrao": "TAR PACOTE",
+   "tipo": "contem",
+   "categoria": "impostos.tarifas_bancarias",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "TARIFA",
+   "tipo": "contem",
+   "categoria": "impostos.tarifas_bancarias",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "CESTA SERVICOS",
+   "tipo": "contem",
+   "categoria": "impostos.tarifas_bancarias",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "ANUIDADE",
+   "tipo": "contem",
+   "categoria": "impostos.tarifas_bancarias",
+   "estabelecimento": "Cartão"
+  },
+  {
+   "padrao": "DARF",
+   "tipo": "contem",
+   "categoria": "impostos.ir",
+   "estabelecimento": "Receita Federal"
+  },
+  {
+   "padrao": "RECEITA FED",
+   "tipo": "contem",
+   "categoria": "impostos.ir",
+   "estabelecimento": "Receita Federal"
+  },
+  {
+   "padrao": "DAS SIMPLES",
+   "tipo": "contem",
+   "categoria": "impostos.das",
+   "estabelecimento": "Simples Nacional"
+  },
+  {
+   "padrao": "PGMEI",
+   "tipo": "contem",
+   "categoria": "impostos.das",
+   "estabelecimento": "MEI"
+  },
+  {
+   "padrao": "GPS INSS",
+   "tipo": "contem",
+   "categoria": "impostos.das",
+   "estabelecimento": "INSS"
+  },
+  {
+   "padrao": "IPVA",
+   "tipo": "contem",
+   "categoria": "transporte.ipva",
+   "estabelecimento": "Detran/SEFAZ"
+  },
+  {
+   "padrao": "LICENCIAMENTO",
+   "tipo": "contem",
+   "categoria": "transporte.ipva",
+   "estabelecimento": "Detran"
+  },
+  {
+   "padrao": "DETRAN",
+   "tipo": "contem",
+   "categoria": "transporte.ipva",
+   "estabelecimento": "Detran"
+  },
+  {
+   "padrao": "IPTU",
+   "tipo": "contem",
+   "categoria": "moradia.iptu",
+   "estabelecimento": "Prefeitura"
+  },
+  {
+   "padrao": "MULTA",
+   "tipo": "contem",
+   "categoria": "impostos.multas",
+   "estabelecimento": "Multa"
+  },
+  {
+   "padrao": "JUROS ROTATIVO",
+   "tipo": "contem",
+   "categoria": "dividas.rotativo",
+   "estabelecimento": "Cartão"
+  },
+  {
+   "padrao": "ENCARGOS",
+   "tipo": "contem",
+   "categoria": "dividas.juros",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "JUROS",
+   "tipo": "contem",
+   "categoria": "dividas.juros",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "PARC EMPREST",
+   "tipo": "contem",
+   "categoria": "dividas.emprestimo",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "CONSIGNADO",
+   "tipo": "contem",
+   "categoria": "dividas.consignado",
+   "estabelecimento": "Banco"
+  },
+  {
+   "padrao": "CARREFOUR",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Carrefour"
+  },
+  {
+   "padrao": "PAO DE ACUCAR",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Pão de Açúcar"
+  },
+  {
+   "padrao": "EXTRA",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Extra"
+  },
+  {
+   "padrao": "ASSAI",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Assaí"
+  },
+  {
+   "padrao": "ATACADAO",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Atacadão"
+  },
+  {
+   "padrao": "GUANABARA",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Guanabara"
+  },
+  {
+   "padrao": "ZAFFARI",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Zaffari"
+  },
+  {
+   "padrao": "SONDA",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Sonda"
+  },
+  {
+   "padrao": "DIA BRASIL",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Dia"
+  },
+  {
+   "padrao": "OXXO",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Oxxo"
+  },
+  {
+   "padrao": "ST MARCHE",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "St Marche"
+  },
+  {
+   "padrao": "MAMBO",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Mambo"
+  },
+  {
+   "padrao": "SAMS CLUB",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Sam's Club"
+  },
+  {
+   "padrao": "SUPERMERCADO",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Supermercado"
+  },
+  {
+   "padrao": "MERCADO",
+   "tipo": "contem",
+   "categoria": "alimentacao.supermercado",
+   "estabelecimento": "Mercado"
+  },
+  {
+   "padrao": "PADARIA",
+   "tipo": "contem",
+   "categoria": "alimentacao.padaria",
+   "estabelecimento": "Padaria"
+  },
+  {
+   "padrao": "HORTIFRUTI",
+   "tipo": "contem",
+   "categoria": "alimentacao.padaria",
+   "estabelecimento": "Hortifruti"
+  },
+  {
+   "padrao": "IFOOD",
+   "tipo": "contem",
+   "categoria": "alimentacao.delivery",
+   "estabelecimento": "iFood"
+  },
+  {
+   "padrao": "IFD*",
+   "tipo": "comeca",
+   "categoria": "alimentacao.delivery",
+   "estabelecimento": "iFood"
+  },
+  {
+   "padrao": "UBER *EATS",
+   "tipo": "contem",
+   "categoria": "alimentacao.delivery",
+   "estabelecimento": "Uber Eats"
+  },
+  {
+   "padrao": "RAPPI",
+   "tipo": "contem",
+   "categoria": "alimentacao.delivery",
+   "estabelecimento": "Rappi"
+  },
+  {
+   "padrao": "ZE DELIVERY",
+   "tipo": "contem",
+   "categoria": "alimentacao.delivery",
+   "estabelecimento": "Zé Delivery"
+  },
+  {
+   "padrao": "MCDONALDS",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "McDonald's"
+  },
+  {
+   "padrao": "BURGER KING",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "Burger King"
+  },
+  {
+   "padrao": "BK BRASIL",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "Burger King"
+  },
+  {
+   "padrao": "OUTBACK",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "Outback"
+  },
+  {
+   "padrao": "MADERO",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "Madero"
+  },
+  {
+   "padrao": "RESTAURANTE",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "Restaurante"
+  },
+  {
+   "padrao": "HABIBS",
+   "tipo": "contem",
+   "categoria": "alimentacao.restaurante",
+   "estabelecimento": "Habib's"
+  },
+  {
+   "padrao": "STARBUCKS",
+   "tipo": "contem",
+   "categoria": "alimentacao.lanches",
+   "estabelecimento": "Starbucks"
+  },
+  {
+   "padrao": "CAFE",
+   "tipo": "contem",
+   "categoria": "alimentacao.lanches",
+   "estabelecimento": "Cafeteria"
+  },
+  {
+   "padrao": "DROGASIL",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Drogasil"
+  },
+  {
+   "padrao": "DROGA RAIA",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Droga Raia"
+  },
+  {
+   "padrao": "RAIA",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Droga Raia"
+  },
+  {
+   "padrao": "PAGUE MENOS",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Pague Menos"
+  },
+  {
+   "padrao": "DROGARIA SAO PAULO",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Drogaria São Paulo"
+  },
+  {
+   "padrao": "PACHECO",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Drogarias Pacheco"
+  },
+  {
+   "padrao": "PANVEL",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Panvel"
+  },
+  {
+   "padrao": "DROGARIA",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Drogaria"
+  },
+  {
+   "padrao": "FARMACIA",
+   "tipo": "contem",
+   "categoria": "saude.farmacia",
+   "estabelecimento": "Farmácia"
+  },
+  {
+   "padrao": "UNIMED",
+   "tipo": "contem",
+   "categoria": "saude.plano",
+   "estabelecimento": "Unimed"
+  },
+  {
+   "padrao": "AMIL",
+   "tipo": "contem",
+   "categoria": "saude.plano",
+   "estabelecimento": "Amil"
+  },
+  {
+   "padrao": "BRADESCO SAUDE",
+   "tipo": "contem",
+   "categoria": "saude.plano",
+   "estabelecimento": "Bradesco Saúde"
+  },
+  {
+   "padrao": "SULAMERICA",
+   "tipo": "contem",
+   "categoria": "saude.plano",
+   "estabelecimento": "SulAmérica"
+  },
+  {
+   "padrao": "HAPVIDA",
+   "tipo": "contem",
+   "categoria": "saude.plano",
+   "estabelecimento": "Hapvida"
+  },
+  {
+   "padrao": "NOTREDAME",
+   "tipo": "contem",
+   "categoria": "saude.plano",
+   "estabelecimento": "NotreDame Intermédica"
+  },
+  {
+   "padrao": "FLEURY",
+   "tipo": "contem",
+   "categoria": "saude.exames",
+   "estabelecimento": "Fleury"
+  },
+  {
+   "padrao": "DASA",
+   "tipo": "contem",
+   "categoria": "saude.exames",
+   "estabelecimento": "Dasa"
+  },
+  {
+   "padrao": "LABORATORIO",
+   "tipo": "contem",
+   "categoria": "saude.exames",
+   "estabelecimento": "Laboratório"
+  },
+  {
+   "padrao": "ODONTO",
+   "tipo": "contem",
+   "categoria": "saude.odontologia",
+   "estabelecimento": "Odontologia"
+  },
+  {
+   "padrao": "SMART FIT",
+   "tipo": "contem",
+   "categoria": "saude.academia",
+   "estabelecimento": "Smart Fit"
+  },
+  {
+   "padrao": "SMARTFIT",
+   "tipo": "contem",
+   "categoria": "saude.academia",
+   "estabelecimento": "Smart Fit"
+  },
+  {
+   "padrao": "BLUEFIT",
+   "tipo": "contem",
+   "categoria": "saude.academia",
+   "estabelecimento": "Bluefit"
+  },
+  {
+   "padrao": "GYMPASS",
+   "tipo": "contem",
+   "categoria": "saude.academia",
+   "estabelecimento": "Wellhub (Gympass)"
+  },
+  {
+   "padrao": "WELLHUB",
+   "tipo": "contem",
+   "categoria": "saude.academia",
+   "estabelecimento": "Wellhub"
+  },
+  {
+   "padrao": "POSTO",
+   "tipo": "contem",
+   "categoria": "transporte.combustivel",
+   "estabelecimento": "Posto de combustível"
+  },
+  {
+   "padrao": "SHELL",
+   "tipo": "contem",
+   "categoria": "transporte.combustivel",
+   "estabelecimento": "Shell"
+  },
+  {
+   "padrao": "IPIRANGA",
+   "tipo": "contem",
+   "categoria": "transporte.combustivel",
+   "estabelecimento": "Ipiranga"
+  },
+  {
+   "padrao": "PETROBRAS",
+   "tipo": "contem",
+   "categoria": "transporte.combustivel",
+   "estabelecimento": "Petrobras"
+  },
+  {
+   "padrao": "BR MANIA",
+   "tipo": "contem",
+   "categoria": "transporte.combustivel",
+   "estabelecimento": "BR Mania"
+  },
+  {
+   "padrao": "AUTO POSTO",
+   "tipo": "contem",
+   "categoria": "transporte.combustivel",
+   "estabelecimento": "Posto de combustível"
+  },
+  {
+   "padrao": "UBER *TRIP",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "Uber"
+  },
+  {
+   "padrao": "UBER",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "Uber"
+  },
+  {
+   "padrao": "99 TECNOLOGIA",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "99"
+  },
+  {
+   "padrao": "99APP",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "99"
+  },
+  {
+   "padrao": "99 POP",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "99"
+  },
+  {
+   "padrao": "CABIFY",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "Cabify"
+  },
+  {
+   "padrao": "SEM PARAR",
+   "tipo": "contem",
+   "categoria": "transporte.pedagio",
+   "estabelecimento": "Sem Parar"
+  },
+  {
+   "padrao": "CONECTCAR",
+   "tipo": "contem",
+   "categoria": "transporte.pedagio",
+   "estabelecimento": "ConectCar"
+  },
+  {
+   "padrao": "VELOE",
+   "tipo": "contem",
+   "categoria": "transporte.pedagio",
+   "estabelecimento": "Veloe"
+  },
+  {
+   "padrao": "ESTACIONAMENTO",
+   "tipo": "contem",
+   "categoria": "transporte.estacionamento",
+   "estabelecimento": "Estacionamento"
+  },
+  {
+   "padrao": "ESTAPAR",
+   "tipo": "contem",
+   "categoria": "transporte.estacionamento",
+   "estabelecimento": "Estapar"
+  },
+  {
+   "padrao": "METRO",
+   "tipo": "contem",
+   "categoria": "transporte.publico",
+   "estabelecimento": "Metrô"
+  },
+  {
+   "padrao": "BILHETE UNICO",
+   "tipo": "contem",
+   "categoria": "transporte.publico",
+   "estabelecimento": "Bilhete Único"
+  },
+  {
+   "padrao": "RECARGA TOP",
+   "tipo": "contem",
+   "categoria": "transporte.publico",
+   "estabelecimento": "Cartão TOP"
+  },
+  {
+   "padrao": "ENEL",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Enel"
+  },
+  {
+   "padrao": "LIGHT SA",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Light"
+  },
+  {
+   "padrao": "CEMIG",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Cemig"
+  },
+  {
+   "padrao": "COPEL",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Copel"
+  },
+  {
+   "padrao": "CPFL",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "CPFL"
+  },
+  {
+   "padrao": "NEOENERGIA",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Neoenergia"
+  },
+  {
+   "padrao": "COELBA",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Coelba"
+  },
+  {
+   "padrao": "EQUATORIAL",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Equatorial"
+  },
+  {
+   "padrao": "ENERGISA",
+   "tipo": "contem",
+   "categoria": "moradia.energia",
+   "estabelecimento": "Energisa"
+  },
+  {
+   "padrao": "SABESP",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Sabesp"
+  },
+  {
+   "padrao": "CEDAE",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Cedae"
+  },
+  {
+   "padrao": "COPASA",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Copasa"
+  },
+  {
+   "padrao": "SANEPAR",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Sanepar"
+  },
+  {
+   "padrao": "EMBASA",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Embasa"
+  },
+  {
+   "padrao": "COMPESA",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Compesa"
+  },
+  {
+   "padrao": "AGUAS DO RIO",
+   "tipo": "contem",
+   "categoria": "moradia.agua",
+   "estabelecimento": "Águas do Rio"
+  },
+  {
+   "padrao": "COMGAS",
+   "tipo": "contem",
+   "categoria": "moradia.gas",
+   "estabelecimento": "Comgás"
+  },
+  {
+   "padrao": "NATURGY",
+   "tipo": "contem",
+   "categoria": "moradia.gas",
+   "estabelecimento": "Naturgy"
+  },
+  {
+   "padrao": "ULTRAGAZ",
+   "tipo": "contem",
+   "categoria": "moradia.gas",
+   "estabelecimento": "Ultragaz"
+  },
+  {
+   "padrao": "CONDOMINIO",
+   "tipo": "contem",
+   "categoria": "moradia.condominio",
+   "estabelecimento": "Condomínio"
+  },
+  {
+   "padrao": "ALUGUEL",
+   "tipo": "contem",
+   "categoria": "moradia.aluguel",
+   "estabelecimento": "Aluguel"
+  },
+  {
+   "padrao": "QUINTOANDAR",
+   "tipo": "contem",
+   "categoria": "moradia.aluguel",
+   "estabelecimento": "QuintoAndar"
+  },
+  {
+   "padrao": "LEROY MERLIN",
+   "tipo": "contem",
+   "categoria": "moradia.manutencao",
+   "estabelecimento": "Leroy Merlin"
+  },
+  {
+   "padrao": "TELHANORTE",
+   "tipo": "contem",
+   "categoria": "moradia.manutencao",
+   "estabelecimento": "Telhanorte"
+  },
+  {
+   "padrao": "VIVO",
+   "tipo": "contem",
+   "categoria": "assinaturas.telefonia",
+   "estabelecimento": "Vivo"
+  },
+  {
+   "padrao": "CLARO",
+   "tipo": "contem",
+   "categoria": "assinaturas.telefonia",
+   "estabelecimento": "Claro"
+  },
+  {
+   "padrao": "TIM ",
+   "tipo": "contem",
+   "categoria": "assinaturas.telefonia",
+   "estabelecimento": "TIM"
+  },
+  {
+   "padrao": "OI MOVEL",
+   "tipo": "contem",
+   "categoria": "assinaturas.telefonia",
+   "estabelecimento": "Oi"
+  },
+  {
+   "padrao": "NET SERVICOS",
+   "tipo": "contem",
+   "categoria": "moradia.internet_tv",
+   "estabelecimento": "NET/Claro"
+  },
+  {
+   "padrao": "SKY",
+   "tipo": "contem",
+   "categoria": "moradia.internet_tv",
+   "estabelecimento": "Sky"
+  },
+  {
+   "padrao": "OI FIBRA",
+   "tipo": "contem",
+   "categoria": "moradia.internet_tv",
+   "estabelecimento": "Oi Fibra"
+  },
+  {
+   "padrao": "VIVO FIBRA",
+   "tipo": "contem",
+   "categoria": "moradia.internet_tv",
+   "estabelecimento": "Vivo Fibra"
+  },
+  {
+   "padrao": "NETFLIX",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Netflix"
+  },
+  {
+   "padrao": "DISNEY PLUS",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Disney+"
+  },
+  {
+   "padrao": "DISNEYPLUS",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Disney+"
+  },
+  {
+   "padrao": "HBOMAX",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Max"
+  },
+  {
+   "padrao": "MAX.COM",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Max"
+  },
+  {
+   "padrao": "PRIME VIDEO",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Prime Video"
+  },
+  {
+   "padrao": "GLOBOPLAY",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Globoplay"
+  },
+  {
+   "padrao": "PARAMOUNT",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Paramount+"
+  },
+  {
+   "padrao": "APPLE.COM/BILL",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Apple"
+  },
+  {
+   "padrao": "YOUTUBE PREMIUM",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "YouTube Premium"
+  },
+  {
+   "padrao": "CRUNCHYROLL",
+   "tipo": "contem",
+   "categoria": "assinaturas.streaming_video",
+   "estabelecimento": "Crunchyroll"
+  },
+  {
+   "padrao": "SPOTIFY",
+   "tipo": "contem",
+   "categoria": "assinaturas.musica",
+   "estabelecimento": "Spotify"
+  },
+  {
+   "padrao": "DEEZER",
+   "tipo": "contem",
+   "categoria": "assinaturas.musica",
+   "estabelecimento": "Deezer"
+  },
+  {
+   "padrao": "GOOGLE *",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "Google"
+  },
+  {
+   "padrao": "MICROSOFT",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "Microsoft"
+  },
+  {
+   "padrao": "ADOBE",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "Adobe"
+  },
+  {
+   "padrao": "DROPBOX",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "Dropbox"
+  },
+  {
+   "padrao": "OPENAI",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "OpenAI"
+  },
+  {
+   "padrao": "CANVA",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "Canva"
+  },
+  {
+   "padrao": "ICLOUD",
+   "tipo": "contem",
+   "categoria": "assinaturas.software",
+   "estabelecimento": "iCloud"
+  },
+  {
+   "padrao": "AMAZON PRIME",
+   "tipo": "contem",
+   "categoria": "assinaturas.clubes",
+   "estabelecimento": "Amazon Prime"
+  },
+  {
+   "padrao": "MELIMAIS",
+   "tipo": "contem",
+   "categoria": "assinaturas.clubes",
+   "estabelecimento": "Meli+"
+  },
+  {
+   "padrao": "MERCADOLIVRE",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Mercado Livre"
+  },
+  {
+   "padrao": "MERCADO LIVRE",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Mercado Livre"
+  },
+  {
+   "padrao": "AMAZON",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Amazon"
+  },
+  {
+   "padrao": "SHOPEE",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Shopee"
+  },
+  {
+   "padrao": "ALIEXPRESS",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "AliExpress"
+  },
+  {
+   "padrao": "SHEIN",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Shein"
+  },
+  {
+   "padrao": "MAGALU",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Magazine Luiza"
+  },
+  {
+   "padrao": "MAGAZINE LUIZA",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Magazine Luiza"
+  },
+  {
+   "padrao": "CASAS BAHIA",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Casas Bahia"
+  },
+  {
+   "padrao": "AMERICANAS",
+   "tipo": "contem",
+   "categoria": "compras.marketplace",
+   "estabelecimento": "Americanas"
+  },
+  {
+   "padrao": "RENNER",
+   "tipo": "contem",
+   "categoria": "compras.vestuario",
+   "estabelecimento": "Renner"
+  },
+  {
+   "padrao": "RIACHUELO",
+   "tipo": "contem",
+   "categoria": "compras.vestuario",
+   "estabelecimento": "Riachuelo"
+  },
+  {
+   "padrao": "C&A",
+   "tipo": "contem",
+   "categoria": "compras.vestuario",
+   "estabelecimento": "C&A"
+  },
+  {
+   "padrao": "CENTAURO",
+   "tipo": "contem",
+   "categoria": "compras.vestuario",
+   "estabelecimento": "Centauro"
+  },
+  {
+   "padrao": "NETSHOES",
+   "tipo": "contem",
+   "categoria": "compras.vestuario",
+   "estabelecimento": "Netshoes"
+  },
+  {
+   "padrao": "ZARA",
+   "tipo": "contem",
+   "categoria": "compras.vestuario",
+   "estabelecimento": "Zara"
+  },
+  {
+   "padrao": "KABUM",
+   "tipo": "contem",
+   "categoria": "compras.eletronicos",
+   "estabelecimento": "KaBuM!"
+  },
+  {
+   "padrao": "FAST SHOP",
+   "tipo": "contem",
+   "categoria": "compras.eletronicos",
+   "estabelecimento": "Fast Shop"
+  },
+  {
+   "padrao": "TOK STOK",
+   "tipo": "contem",
+   "categoria": "compras.casa",
+   "estabelecimento": "Tok&Stok"
+  },
+  {
+   "padrao": "CAMICADO",
+   "tipo": "contem",
+   "categoria": "compras.casa",
+   "estabelecimento": "Camicado"
+  },
+  {
+   "padrao": "BOTICARIO",
+   "tipo": "contem",
+   "categoria": "cuidados_pessoais.cosmeticos",
+   "estabelecimento": "O Boticário"
+  },
+  {
+   "padrao": "NATURA",
+   "tipo": "contem",
+   "categoria": "cuidados_pessoais.cosmeticos",
+   "estabelecimento": "Natura"
+  },
+  {
+   "padrao": "SEPHORA",
+   "tipo": "contem",
+   "categoria": "cuidados_pessoais.cosmeticos",
+   "estabelecimento": "Sephora"
+  },
+  {
+   "padrao": "BARBEARIA",
+   "tipo": "contem",
+   "categoria": "cuidados_pessoais.salao",
+   "estabelecimento": "Barbearia"
+  },
+  {
+   "padrao": "PETZ",
+   "tipo": "contem",
+   "categoria": "pets.petshop",
+   "estabelecimento": "Petz"
+  },
+  {
+   "padrao": "COBASI",
+   "tipo": "contem",
+   "categoria": "pets.petshop",
+   "estabelecimento": "Cobasi"
+  },
+  {
+   "padrao": "PETSHOP",
+   "tipo": "contem",
+   "categoria": "pets.petshop",
+   "estabelecimento": "Petshop"
+  },
+  {
+   "padrao": "LATAM",
+   "tipo": "contem",
+   "categoria": "lazer.passagens",
+   "estabelecimento": "LATAM"
+  },
+  {
+   "padrao": "GOL LINHAS",
+   "tipo": "contem",
+   "categoria": "lazer.passagens",
+   "estabelecimento": "GOL"
+  },
+  {
+   "padrao": "AZUL LINHAS",
+   "tipo": "contem",
+   "categoria": "lazer.passagens",
+   "estabelecimento": "Azul"
+  },
+  {
+   "padrao": "DECOLAR",
+   "tipo": "contem",
+   "categoria": "lazer.passagens",
+   "estabelecimento": "Decolar"
+  },
+  {
+   "padrao": "123MILHAS",
+   "tipo": "contem",
+   "categoria": "lazer.passagens",
+   "estabelecimento": "123milhas"
+  },
+  {
+   "padrao": "BOOKING",
+   "tipo": "contem",
+   "categoria": "lazer.viagens",
+   "estabelecimento": "Booking.com"
+  },
+  {
+   "padrao": "AIRBNB",
+   "tipo": "contem",
+   "categoria": "lazer.viagens",
+   "estabelecimento": "Airbnb"
+  },
+  {
+   "padrao": "HOTEL",
+   "tipo": "contem",
+   "categoria": "lazer.viagens",
+   "estabelecimento": "Hotel"
+  },
+  {
+   "padrao": "CINEMARK",
+   "tipo": "contem",
+   "categoria": "lazer.eventos",
+   "estabelecimento": "Cinemark"
+  },
+  {
+   "padrao": "INGRESSO.COM",
+   "tipo": "contem",
+   "categoria": "lazer.eventos",
+   "estabelecimento": "Ingresso.com"
+  },
+  {
+   "padrao": "SYMPLA",
+   "tipo": "contem",
+   "categoria": "lazer.eventos",
+   "estabelecimento": "Sympla"
+  },
+  {
+   "padrao": "STEAM",
+   "tipo": "contem",
+   "categoria": "lazer.jogos",
+   "estabelecimento": "Steam"
+  },
+  {
+   "padrao": "PLAYSTATION",
+   "tipo": "contem",
+   "categoria": "lazer.jogos",
+   "estabelecimento": "PlayStation"
+  },
+  {
+   "padrao": "XBOX",
+   "tipo": "contem",
+   "categoria": "lazer.jogos",
+   "estabelecimento": "Xbox"
+  },
+  {
+   "padrao": "UDEMY",
+   "tipo": "contem",
+   "categoria": "educacao.cursos",
+   "estabelecimento": "Udemy"
+  },
+  {
+   "padrao": "ALURA",
+   "tipo": "contem",
+   "categoria": "educacao.cursos",
+   "estabelecimento": "Alura"
+  },
+  {
+   "padrao": "HOTMART",
+   "tipo": "contem",
+   "categoria": "educacao.cursos",
+   "estabelecimento": "Hotmart"
+  },
+  {
+   "padrao": "DUOLINGO",
+   "tipo": "contem",
+   "categoria": "educacao.cursos",
+   "estabelecimento": "Duolingo"
+  },
+  {
+   "padrao": "COLEGIO",
+   "tipo": "contem",
+   "categoria": "educacao.escola",
+   "estabelecimento": "Colégio"
+  },
+  {
+   "padrao": "ESCOLA",
+   "tipo": "contem",
+   "categoria": "educacao.escola",
+   "estabelecimento": "Escola"
+  },
+  {
+   "padrao": "UNIVERSIDADE",
+   "tipo": "contem",
+   "categoria": "educacao.faculdade",
+   "estabelecimento": "Universidade"
+  },
+  {
+   "padrao": "FACULDADE",
+   "tipo": "contem",
+   "categoria": "educacao.faculdade",
+   "estabelecimento": "Faculdade"
+  },
+  {
+   "padrao": "ESTACIO",
+   "tipo": "contem",
+   "categoria": "educacao.faculdade",
+   "estabelecimento": "Estácio"
+  },
+  {
+   "padrao": "LIVRARIA",
+   "tipo": "contem",
+   "categoria": "educacao.livros",
+   "estabelecimento": "Livraria"
+  },
+  {
+   "padrao": "PORTO SEGURO",
+   "tipo": "contem",
+   "categoria": "seguros.residencial",
+   "estabelecimento": "Porto Seguro"
+  },
+  {
+   "padrao": "SEGURO AUTO",
+   "tipo": "contem",
+   "categoria": "transporte.seguro",
+   "estabelecimento": "Seguro auto"
+  },
+  {
+   "padrao": "SEGURO VIDA",
+   "tipo": "contem",
+   "categoria": "seguros.vida",
+   "estabelecimento": "Seguro de vida"
+  },
+  {
+   "padrao": "TESOURO DIRETO",
+   "tipo": "contem",
+   "categoria": "investimentos.tesouro",
+   "estabelecimento": "Tesouro Direto"
+  },
+  {
+   "padrao": "TESOURO",
+   "tipo": "contem",
+   "categoria": "investimentos.tesouro",
+   "estabelecimento": "Tesouro Nacional"
+  },
+  {
+   "padrao": "XP INVESTIMENTOS",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "XP"
+  },
+  {
+   "padrao": "BTG PACTUAL",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "BTG Pactual"
+  },
+  {
+   "padrao": "RICO INVEST",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "Rico"
+  },
+  {
+   "padrao": "CLEAR CORRETORA",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "Clear"
+  },
+  {
+   "padrao": "NUINVEST",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "NuInvest"
+  },
+  {
+   "padrao": "INTER DTVM",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "Inter Invest"
+  },
+  {
+   "padrao": "AVENUE",
+   "tipo": "contem",
+   "categoria": "investimentos.corretora",
+   "estabelecimento": "Avenue"
+  },
+  {
+   "padrao": "APLICACAO CDB",
+   "tipo": "contem",
+   "categoria": "investimentos.renda_fixa",
+   "estabelecimento": "CDB"
+  },
+  {
+   "padrao": "APLIC",
+   "tipo": "comeca",
+   "categoria": "investimentos.renda_fixa",
+   "estabelecimento": "Aplicação"
+  },
+  {
+   "padrao": "LCI",
+   "tipo": "contem",
+   "categoria": "investimentos.renda_fixa",
+   "estabelecimento": "LCI"
+  },
+  {
+   "padrao": "LCA",
+   "tipo": "contem",
+   "categoria": "investimentos.renda_fixa",
+   "estabelecimento": "LCA"
+  },
+  {
+   "padrao": "RESGATE",
+   "tipo": "contem",
+   "categoria": "investimentos.resgate",
+   "estabelecimento": "Resgate"
+  },
+  {
+   "padrao": "PREVIDENCIA",
+   "tipo": "contem",
+   "categoria": "investimentos.previdencia",
+   "estabelecimento": "Previdência"
+  },
+  {
+   "padrao": "BRASILPREV",
+   "tipo": "contem",
+   "categoria": "investimentos.previdencia",
+   "estabelecimento": "Brasilprev"
+  },
+  {
+   "padrao": "BINANCE",
+   "tipo": "contem",
+   "categoria": "investimentos.cripto",
+   "estabelecimento": "Binance"
+  },
+  {
+   "padrao": "MERCADO BITCOIN",
+   "tipo": "contem",
+   "categoria": "investimentos.cripto",
+   "estabelecimento": "Mercado Bitcoin"
+  },
+  {
+   "padrao": "CONSORCIO",
+   "tipo": "contem",
+   "categoria": "investimentos.consorcio",
+   "estabelecimento": "Consórcio"
+  },
+  {
+   "padrao": "DIZIMO",
+   "tipo": "contem",
+   "categoria": "doacoes.geral",
+   "estabelecimento": "Dízimo"
+  },
+  {
+   "padrao": "VAKINHA",
+   "tipo": "contem",
+   "categoria": "doacoes.geral",
+   "estabelecimento": "Vakinha"
+  }
+ ]
+}

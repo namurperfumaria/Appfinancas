@@ -1,0 +1,5 @@
+"Data","Lançamento","Detalhes","N° documento","Valor","Tipo Lançamento"
+"01/11/2026","Saldo Anterior","","","1000,00",""
+"03/11/2026","Pix - Enviado","03/11 14:22 Maria Souza","123","150,00","Saída"
+"04/11/2026","Pagamento de Boleto","SABESP","456","92,10","Saída"
+"05/11/2026","Pix - Recebido","05/11 09:00 Cliente Freela","789","800,00","Entrada"

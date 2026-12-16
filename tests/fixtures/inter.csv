@@ -1,0 +1,9 @@
+Extrato Conta Corrente
+Conta ;12345678
+Período ;01/11/2026 a 30/11/2026
+Saldo ;1.000,00
+
+Data Lançamento;Histórico;Descrição;Valor;Saldo
+05/11/2026;Pix recebido;EMPRESA XYZ LTDA;1.234,56;2.234,56
+06/11/2026;Compra no debito;SUPERMERCADO DIA BRASIL;-89,90;2.144,66
+07/11/2026;Pix enviado;JOAO DA SILVA;-50,00;2.094,66
