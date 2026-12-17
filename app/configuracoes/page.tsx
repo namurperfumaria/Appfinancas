@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icons";
 import { getLocalRepositories } from "@/lib/repositories";
 import { hasLocalData, localDataStats } from "@/lib/repositories/migration";
 import { SettingsCard } from "@/components/SettingsCard";
+import { WhatsappCard } from "@/components/WhatsappCard";
 import { useFinanceData } from "@/components/useFinanceData";
 
 const PAPEL: Record<string, string> = { cliente: "Cliente", consultor: "Consultor", admin: "Administrador" };
@@ -89,6 +90,8 @@ export default function ConfiguracoesPage() {
           )}
         </section>
       )}
+
+      {mode === "nuvem" && user && <WhatsappCard userId={user.id} />}
 
       <section className="card stack mt" aria-labelledby="consultor-h">
         <h2 id="consultor-h">Consultor financeiro</h2>

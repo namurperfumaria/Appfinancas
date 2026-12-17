@@ -8,5 +8,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Ignora estáticos, ícones, service worker, manifest e extratos de exemplo.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|exemplos/|sw.js|manifest.webmanifest|.*\\.(?:png|svg|jpg|jpeg|webp|ico|txt|xml|csv|ofx)$).*)"],
+  matcher: ["/((?!api/whatsapp|_next/static|_next/image|favicon.ico|icons/|brand/|exemplos/|sw.js|manifest.webmanifest|.*\\.(?:png|svg|jpg|jpeg|webp|ico|txt|xml|csv|ofx)$).*)"],
 };

@@ -434,3 +434,6 @@ button.chip[aria-pressed=true] { border-color: var(--cor-primaria); background: 
 .chips .pill { cursor: pointer; border: 1px solid var(--cor-borda); background: var(--cor-superficie); }
 .icon-btn-sm { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--cor-borda); background: var(--cor-superficie); color: var(--cor-texto-2); cursor: pointer; padding: 0; }
 .icon-btn-sm:hover { background: var(--cor-superficie-2); }
+
+/* Código de vínculo do WhatsApp */
+.wa-codigo { font-size: 26px; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; padding: 14px 16px; border-radius: 12px; background: var(--surface-2, rgba(29, 58, 110, 0.06)); text-align: center; user-select: all; }
