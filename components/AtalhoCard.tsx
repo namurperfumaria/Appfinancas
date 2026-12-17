@@ -135,38 +135,78 @@ export function AtalhoCard({ userId }: { userId: string }) {
       </div>
 
       <details className="atalho-passos" open={Boolean(chave) && !ATALHO_ICLOUD}>
-        <summary>{ATALHO_ICLOUD ? "Prefere montar o atalho você mesmo?" : "Como montar o atalho (5 minutos)"}</summary>
+        <summary>{ATALHO_ICLOUD ? "Prefere montar o atalho você mesmo?" : "Passo a passo para montar o atalho (uns 5 minutos)"}</summary>
+        <p className="sub">Faça uma vez só. Tenha a chave copiada (botão acima) antes de começar.</p>
+
+        <h3 className="atalho-etapa">1. Criar o atalho</h3>
         <ol>
-          <li>Abra o app <strong>Atalhos</strong> (já vem no iPhone) e toque em <strong>+</strong>.</li>
+          <li>Abra o app <strong>Atalhos</strong> (ícone colorido que já vem no iPhone) e toque no <strong>+</strong>, no canto de cima.</li>
+          <li>Toque no nome lá no topo &gt; <strong>Renomear</strong> e escreva <strong>Lançar Gasto</strong>. É esse nome que você fala para a Siri.</li>
+        </ol>
+
+        <h3 className="atalho-etapa">2. Ação “Pedir Texto”</h3>
+        <ol>
+          <li>Toque em <strong>Buscar Ações</strong>, procure <strong>Pedir Entrada</strong> e toque nela. No atalho ela aparece como <strong>“Pedir Texto com Texto”</strong>.</li>
           <li>
-            Toque no nome no topo e chame de <strong>Lançar gasto</strong>. É esse nome que você fala para a Siri.
+            Toque no segundo <strong>Texto</strong> (o que vem depois de “com”) e escreva <em>O que você gastou?</em>
           </li>
           <li>
-            Adicione a ação <strong>Pedir Entrada</strong>. Em pergunta, escreva <em>O que você gastou?</em>
+            Toque na setinha da ação: deixe <strong>Resposta Padrão vazia</strong> e <strong>desligue</strong> Permitir Múltiplas Linhas.
           </li>
+        </ol>
+
+        <h3 className="atalho-etapa">3. Ação “Obter Conteúdo do URL”</h3>
+        <ol>
+          <li>Busque e adicione <strong>Obter Conteúdo do URL</strong>, logo abaixo do Pedir Texto.</li>
           <li>
-            Adicione a ação <strong>Obter Conteúdo do URL</strong> e cole o endereço:
+            Toque no campo do endereço e <strong>digite</strong> (não cole, porque colado o atalho pode dar erro de “Texto com Formatação”):
             <div className="atalho-url">
               <code>{url}</code>
-              <button type="button" className="btn btn-s btn-sm" onClick={() => copiar(url, "url")}>{copiado === "url" ? "Copiado" : "Copiar"}</button>
             </div>
-            Toque na setinha da ação e ajuste:
-            <ul>
-              <li>Método: <strong>POST</strong></li>
-              <li>Corpo da Solicitação: <strong>JSON</strong></li>
-              <li>Adicionar campo &gt; Texto: chave <strong>chave</strong>, valor: cole a sua chave</li>
-              <li>Adicionar campo &gt; Texto: chave <strong>texto</strong>, valor: toque em <em>Entrada Fornecida</em> (variável)</li>
-            </ul>
+          </li>
+          <li>Toque na setinha da ação. Em <strong>Método</strong> escolha <strong>POST</strong>. Em <strong>Pedir Corpo</strong> escolha <strong>JSON</strong>.</li>
+          <li>
+            Toque em <strong>Adicionar novo campo &gt; Texto</strong>. Onde aparece “Chave” em cinza, escreva <code>chave</code>. Onde aparece “Texto” em
+            cinza, <strong>cole a sua chave</strong> (começa com nc_).
           </li>
           <li>
-            Adicione a ação <strong>Mostrar Resultado</strong> com <em>Conteúdo do URL</em>. Pela Siri, ela lê a resposta em voz alta.
+            Toque de novo em <strong>Adicionar novo campo &gt; Texto</strong>. No nome escreva <code>texto</code>. No valor <strong>não digite nada</strong>:
+            toque nele, depois em <strong>Variável</strong> (na barrinha acima do teclado) &gt; <strong>Selecionar Variável</strong> e toque no bloco{" "}
+            <strong>Pedir Texto</strong> lá em cima. Tem que entrar uma etiqueta <strong>azul</strong> “Texto Fornecido”.
           </li>
-          <li>Toque em Concluído. Para ter um ícone, segure o atalho &gt; Compartilhar &gt; <strong>Adicionar à Tela de Início</strong>.</li>
         </ol>
-        <p className="sub">
-          Teste: “E aí Siri, lançar gasto” → “uber 23 reais ontem”. Diga <strong>resumo</strong> para ver o mês ou <strong>desfazer</strong> para apagar o
-          último lançamento.
-        </p>
+        <div className="alert in">
+          <Icon name="alert" />
+          <div>
+            <strong>Confira antes de seguir</strong>
+            <p>
+              Os nomes dos campos são <code>chave</code> e <code>texto</code>, tudo minúsculo. O “Texto” e o “Chave” em cinza são só espaços vazios. O valor
+              do campo <code>texto</code> tem que ser a etiqueta azul, não as palavras digitadas.
+            </p>
+          </div>
+        </div>
+
+        <h3 className="atalho-etapa">4. Ação “Mostrar Resultado”</h3>
+        <ol>
+          <li>Busque e adicione <strong>Mostrar Resultado</strong> no final. Ela já vem com “Conteúdo do URL”. É ela que mostra a resposta (e a Siri lê em voz alta).</li>
+        </ol>
+
+        <h3 className="atalho-etapa">5. Testar</h3>
+        <ol>
+          <li>Toque no <strong>▶</strong> lá embaixo, digite <em>uber 23 ontem</em> e confirme.</li>
+          <li>Deve aparecer: <em>Gasto: Uber · R$ 23,00 · Transporte… · ontem</em>. Rode de novo e digite <em>desfazer</em> para apagar o teste.</li>
+          <li>Pela voz: <strong>“E aí Siri, Lançar Gasto”</strong>. Para ter um ícone: segure o atalho &gt; Compartilhar &gt; <strong>Adicionar à Tela de Início</strong>.</li>
+        </ol>
+
+        <h3 className="atalho-etapa">Se aparecer…</h3>
+        <ul className="atalho-erros">
+          <li><strong>“Não consegui converter de Texto com Formatação para URL”</strong>: o endereço foi colado. Apague e digite à mão.</li>
+          <li><strong>A mensagem de ajuda (“Diga ou digite o gasto…”)</strong>: o campo <code>texto</code> está sem nome ou vazio.</li>
+          <li><strong>“Não achei o valor em ‘Texto Fornecido’”</strong>: as palavras foram digitadas. Troque pela etiqueta azul (passo 3).</li>
+          <li><strong>“Atalho ainda sem chave” ou “Chave trocada”</strong>: gere uma chave nova aqui e cole no campo <code>chave</code>.</li>
+          <li><strong>A caixa já abre com “O que você gastou?” escrito dentro</strong>: a pergunta foi para Resposta Padrão. Apague de lá (passo 2).</li>
+        </ul>
+        <p className="sub">Comandos: diga <strong>resumo</strong> para ver o mês ou <strong>desfazer</strong> para apagar o último lançamento.</p>
       </details>
       {erro && <p className="neg small" role="alert">{erro}</p>}
     </section>
