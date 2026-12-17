@@ -231,3 +231,26 @@ describe("entrada x saída (correção de 17/12: PIX recebido entrando como saí
     expect(again.added).toBe(0);
   });
 });
+
+describe("fatura em duas colunas (estilo Santander)", () => {
+  it("separa os dois lançamentos que ficam na mesma linha", () => {
+    const r = parsePdfLines(
+      [[
+        "SANTANDER FATURA DO CARTAO",
+        "TOTAL A PAGAR 1.234,56 VENCIMENTO 20/12/2026 PAGAMENTO MINIMO 150,00",
+        "22/07 APP*GOQUADROS 05/07 99,99 15/11 FEITO PAO PADARIA E CO 36,41",
+        "22/10 MERCADOLIVRE*MERCADOL 02/03 112,26 3 22/11 ANTHROPIC* CLAUDE SUB 115,44",
+        "06/11 PAGAMENTO DE FATURA -20,00",
+      ]],
+      { accountId: "c", today },
+    );
+    expect(r.account?.creditCard).toBe(true);
+    expect(r.transactions.map((t) => [t.date, t.description, t.amount])).toEqual([
+      ["2026-07-22", "APP*GOQUADROS PARC 05/07", -99.99],
+      ["2026-11-15", "FEITO PAO PADARIA E CO", -36.41],
+      ["2026-10-22", "MERCADOLIVRE*MERCADOL PARC 02/03", -112.26],
+      ["2026-11-22", "ANTHROPIC* CLAUDE SUB", -115.44],
+      ["2026-11-06", "PAGAMENTO DE FATURA", 20],
+    ]);
+  });
+});

@@ -34,10 +34,10 @@ export function stripAccents(s: string): string {
 export function normalizeDescription(raw: string): string {
   let s = stripAccents(raw).toUpperCase();
   s = s.replace(/[\t\r\n]+/g, " ");
+  s = s.replace(/\bPARC(ELA)?\s*\d{1,2}\s*\/\s*\d{1,2}\b/g, " "); // parcela 01/12 (antes das datas, senão sobra "PARC")
   s = s.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, " "); // datas 12/03 e 12/03/2026
   s = s.replace(/\b\d{1,2}:\d{2}(:\d{2})?\b/g, " "); // horários
   s = s.replace(/\*(?=[A-Z0-9]*\d)[A-Z0-9]{3,}/g, "*"); // códigos *A1B2C3
-  s = s.replace(/\bPARC(ELA)?\s*\d{1,2}\s*\/\s*\d{1,2}\b/g, " "); // parcela 01/12
   s = s.replace(/\s+/g, " ").trim();
   // país / cidade / UF no fim
   s = s.replace(/\s+(BRA|BR)$/, "");

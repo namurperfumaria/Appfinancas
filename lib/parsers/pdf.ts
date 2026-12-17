@@ -245,7 +245,7 @@ export function tokenize(line: string): string[] {
   return s.split(" ").filter(Boolean);
 }
 
-function cleanDescription(tokens: string[]): string {
+function cleanDescription(tokens: string[], creditCard = false): string {
   const out = tokens.filter((t, i) => {
     if (/^[•*.]{2,}\d{0,4}$/.test(t)) return false; // •••• 1234 (final do cartão)
     if (/^[•*]+$/.test(t)) return false;
@@ -257,6 +257,12 @@ function cleanDescription(tokens: string[]): string {
     const last = out[out.length - 1];
     const prev = out[out.length - 2];
     if (/^\d{1,2}\/\d{1,2}$/.test(last) && /^(PARCELA|PARC\.?|PCL)$/.test(prev)) break;
+    // na fatura, "05/07" no fim da descrição é parcela (5 de 7), não data
+    const parc = last.match(/^(\d{1,2})\/(\d{1,2})$/);
+    if (creditCard && parc && +parc[1] >= 1 && +parc[1] <= +parc[2] && +parc[2] > 1) {
+      out.splice(-1, 1, "PARC", last);
+      break;
+    }
     if (/^[A-Z]{3}$/.test(last) && MONTHS[last] && /^\d{1,2}$/.test(prev)) {
       out.splice(-2, 2); // "05 NOV"
       continue;
@@ -307,12 +313,43 @@ export function looksLikeCreditCardStatement(text: string): boolean {
   return statementKind(text) === "fatura";
 }
 
+const DATE_START_RE = /^(\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?|\d{1,2}[/.-]?[A-Z]{3})$/;
+
+/**
+ * Faturas em duas colunas (Santander, BB, alguns Itaú): o PDF põe dois lançamentos na mesma
+ * altura, e a linha vira "22/07 LOJA A 05/07 99,99 15/11 LOJA B 36,41". Quebra a linha onde,
+ * logo depois de um valor, começa uma nova data.
+ */
+export function splitColumns(line: string): string[] {
+  const tokens = tokenize(line);
+  const out: string[][] = [];
+  let cur: string[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    cur.push(t);
+    if (!MONEY_RE.test(t)) continue;
+    // depois do valor: até 2 números curtos (coluna US$, número de página) e então uma data
+    let j = i + 1;
+    while (j < tokens.length && j - i <= 2 && /^\d{1,3}$/.test(tokens[j])) j++;
+    const next = tokens[j];
+    const after = tokens[j + 1];
+    if (next && DATE_START_RE.test(next) && after && /[A-Z]{2,}/.test(after) && cur.some((x) => DATE_START_RE.test(x))) {
+      out.push(cur);
+      cur = [];
+      i = j - 1;
+    }
+  }
+  if (cur.length) out.push(cur);
+  if (out.length < 2) return [line];
+  return out.map((parts) => parts.join(" ").replace(/~/g, "- "));
+}
+
 /**
  * Converte as linhas de texto de um PDF (uma lista por página) em lançamentos.
  * Função pura: é o coração do leitor e é testada sem PDF real.
  */
 export function parsePdfLines(pages: string[][], options: PdfParseOptions): ParseResult {
-  const lines = pages.flat().map(canonicalLine).filter(Boolean);
+  const lines = pages.flat().map(canonicalLine).filter(Boolean).flatMap(splitColumns);
   const fullText = lines.join("\n");
   if (lines.length === 0 || !/\d/.test(fullText)) {
     throw new ParseError(
@@ -369,7 +406,7 @@ export function parsePdfLines(pages: string[][], options: PdfParseOptions): Pars
       if (date !== currentDate) section = 0; // novo dia: a seção anterior não vale mais
       currentDate = date;
     }
-    const head = cleanDescription(tokens.slice(i, money.length ? end : tokens.length));
+    const head = cleanDescription(tokens.slice(i, money.length ? end : tokens.length), creditCard);
     const sec = sectionFromHeader(head);
     if (sec) section = sec;
     if (!money.length) continue;
