@@ -96,8 +96,8 @@ export default function DashboardPage() {
   if (!transactions.length && readOnly) {
     return (
       <div className="card empty stack">
-        <h1>Sem extratos ainda</h1>
-        <p className="muted">Este cliente ainda não importou extratos. Os indicadores aparecem assim que houver lançamentos.</p>
+        <h1>Sem lançamentos ainda</h1>
+        <p className="muted">Este cliente ainda não lançou gastos nem entradas. Os indicadores aparecem assim que houver lançamentos.</p>
       </div>
     );
   }
@@ -106,9 +106,9 @@ export default function DashboardPage() {
     return (
       <div className="card empty stack">
         <h1>Bem-vindo ao No Centavo</h1>
-        <p className="muted">Importe um extrato OFX ou CSV do seu banco para ver para onde vai o seu dinheiro.</p>
+        <p className="muted">Anote seus gastos e entradas do dia a dia e veja para onde vai o seu dinheiro. Comece pelo salário e pelos gastos fixos (aluguel, escola, contas).</p>
         <div className="row-wrap">
-          <Link href="/importar" className="btn btn-p"><Icon name="up" />Importar extrato</Link>
+          <Link href="/lancar" className="btn btn-p"><Icon name="plus" />Lançar primeiro gasto</Link>
           <SampleDataButton />
         </div>
         <DataLocationNote />
@@ -120,7 +120,7 @@ export default function DashboardPage() {
   const subsMonthly = -m.subscriptions.reduce((acc, r) => acc + r.averageAmount, 0);
   const incomeDelta = m.prev && m.prev.income > 0 ? s.income / m.prev.income - 1 : null;
   const expenseDelta = m.prev && m.prev.expenses > 0 ? s.expenses / m.prev.expenses - 1 : null;
-  const closed = m.monthCount > 0 && m.pendingMonth === 0;
+  const closed = m.monthCount > 0 && m.pendingMonth === 0 && month < todayIso().slice(0, 7);
   const p = m.projection;
   const r = m.reserve;
 
@@ -136,7 +136,7 @@ export default function DashboardPage() {
         </div>
         <div className="head-actions">
           <MonthPicker months={months} value={month} onChange={setMonth} />
-          {!readOnly && <Link href="/importar" className="btn btn-p btn-sm"><Icon name="up" />Importar</Link>}
+          {!readOnly && <Link href="/lancar" className="btn btn-p btn-sm"><Icon name="plus" />Lançar</Link>}
         </div>
       </div>
 
@@ -263,7 +263,7 @@ export default function DashboardPage() {
             )}
           </div>
           {m.subscriptions.length === 0 && m.fixed.length === 0 ? (
-            <p className="muted">Nenhuma recorrência detectada ainda (precisa de 2+ meses de extrato).</p>
+            <p className="muted">Nenhuma recorrência detectada ainda (aparece com 2+ meses de lançamentos ou com gastos fixos).</p>
           ) : (
             <>
               {m.subscriptions.filter((x) => x.priceIncrease).slice(0, 2).map((x) => (
@@ -336,7 +336,7 @@ export default function DashboardPage() {
             <h2>Reserva de emergência</h2>
             <div className="sub" style={{ marginTop: 2 }}>
               {r.status === "sem_dados"
-                ? "Precisamos de despesas no extrato para calcular o custo de vida."
+                ? "Lance seus gastos para calcular o custo de vida."
                 : r.status === "completa"
                   ? `Meta de ${r.targetMonths} meses atingida: ${formatBRLCompact(r.balance)}`
                   : `${(r.monthsCovered ?? 0).toLocaleString("pt-BR")} de ${r.targetMonths} meses · faltam ${formatBRLCompact(r.remaining)}`}

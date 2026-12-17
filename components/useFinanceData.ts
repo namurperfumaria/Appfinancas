@@ -86,7 +86,12 @@ export function useFinanceData(): FinanceData {
     if (loading) return;
     const saved = localStorage.getItem(monthKey);
     if (saved && (months.includes(saved) || months.length === 0)) setMonthState(saved);
-    else setMonthState(months[months.length - 1] ?? currentMonth());
+    else {
+      // com gastos fixos e parcelas já lançados para os próximos meses, abre no mês atual (não no último)
+      const now = currentMonth();
+      const upToNow = months.filter((m) => m <= now);
+      setMonthState(months.includes(now) ? now : (upToNow[upToNow.length - 1] ?? months[0] ?? now));
+    }
   }, [loading, months, monthKey]);
 
   const setMonth = useCallback(

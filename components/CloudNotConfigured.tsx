@@ -16,7 +16,7 @@ export function CloudNotConfigured({ action }: { action: string }) {
         </div>
       </div>
       <p className="sub">
-        Para não perder nada, use “Exportar meus dados (JSON)” em <Link href="/importar#configuracoes">Seus dados</Link>. Quando a nuvem estiver
+        Para não perder nada, use “Exportar meus dados (JSON)” em <Link href="/configuracoes#seus-dados">Seus dados</Link>. Quando a nuvem estiver
         ativa, ao entrar pela primeira vez você poderá enviar os dados deste navegador para a sua conta.
       </p>
       <div className="row-wrap">

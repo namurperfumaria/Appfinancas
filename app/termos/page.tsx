@@ -24,7 +24,7 @@ export default function TermsPage() {
 
       <h2>2. O que o app faz</h2>
       <ul>
-        <li>Lê extratos bancários e faturas de cartão que você mesmo envia (OFX, CSV e PDF);</li>
+        <li>Guarda os gastos e as entradas que você mesmo lança no app;</li>
         <li>Categoriza os lançamentos automaticamente e aprende com as correções que você faz;</li>
         <li>Mostra indicadores (receitas, despesas, taxa de poupança, 50/30/20), cronograma de contas, assinaturas e metas;</li>
         <li>Permite, se você autorizar, que o seu consultor financeiro acompanhe seus dados em modo somente leitura.</li>
@@ -47,7 +47,7 @@ export default function TermsPage() {
       <h2>4. Cadastro e responsabilidades do usuário</h2>
       <ul>
         <li>Você deve ter 18 anos ou mais e fornecer informações verdadeiras;</li>
-        <li>É responsável por manter suas credenciais em sigilo e por enviar apenas extratos de contas que sejam suas ou que você tenha autorização para usar;</li>
+        <li>É responsável por manter suas credenciais em sigilo e por lançar apenas dados seus ou que você tenha autorização para usar;</li>
         <li>É proibido usar o app para fins ilícitos, tentar acessar dados de terceiros ou interferir no funcionamento do serviço.</li>
       </ul>
       <p className="sub">Na versão atual (MVP), não há cadastro: os dados ficam apenas no navegador do seu dispositivo.</p>

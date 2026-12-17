@@ -21,10 +21,10 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: "/", label: "Painel", short: "Painel", icon: "home", sec: "Meu dinheiro" },
-  { href: "/transacoes", label: "Transações", short: "Extrato", icon: "list", sec: "Meu dinheiro" },
+  { href: "/transacoes", label: "Lançamentos", short: "Extrato", icon: "list", sec: "Meu dinheiro" },
   { href: "/cronograma", label: "Cronograma", short: "Agenda", icon: "cal", sec: "Meu dinheiro" },
   { href: "/metas", label: "Metas", short: "Metas", icon: "target", sec: "Meu dinheiro" },
-  { href: "/importar", label: "Importar extrato", short: "Importar", icon: "up", sec: "Dados" },
+  { href: "/lancar", label: "Lançar gasto", short: "Lançar", icon: "plus", sec: "Meu dinheiro" },
   { href: "/revisao", label: "Revisar categorias", short: "Revisão", icon: "review", sec: "Dados" },
   { href: "/configuracoes/consultor", label: "Meu consultor", short: "Consultor", icon: "shield", sec: "Conta" },
   { href: "/configuracoes", label: "Conta e privacidade", short: "Conta", icon: "lock", sec: "Conta" },
@@ -32,7 +32,7 @@ const NAV: NavItem[] = [
 ];
 
 /** Itens da barra inferior (celular). Revisão fica no botão do topo, com contador. */
-const BOTTOM = ["/", "/transacoes", "/importar", "/cronograma", "/metas"];
+const BOTTOM = ["/", "/transacoes", "/lancar", "/cronograma", "/metas"];
 
 type Theme = "light" | "dark";
 

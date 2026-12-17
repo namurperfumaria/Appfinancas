@@ -183,7 +183,7 @@ export default function ConsultorPage() {
                         {c.exemplo && <span className="pill acc sm">Exemplo</span>}
                       </div>
                       <div className="sub">
-                        {c.erro ? c.erro : r?.mesReferencia ? `${formatMonth(r.mesReferencia)} · renda ${formatBRLCompact(r.renda)}` : "Sem extratos"}
+                        {c.erro ? c.erro : r?.mesReferencia ? `${formatMonth(r.mesReferencia)} · renda ${formatBRLCompact(r.renda)}` : "Sem lançamentos"}
                       </div>
                     </div>
                     <div>{r ? <Semaforo value={r.semaforo} /> : <span className="sub">—</span>}</div>

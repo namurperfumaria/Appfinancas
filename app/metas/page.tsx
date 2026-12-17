@@ -261,7 +261,7 @@ function ReserveCard({ plan, manualBalance, accountsBalance, hasData, readOnly }
       )}
       {!hasData && !readOnly && (
         <p className="sub" style={{ marginTop: 12 }}>
-          O custo de vida vem da média das despesas dos últimos 6 meses. <Link href="/importar">Importe um extrato</Link> para calcular.
+          O custo de vida vem da média das despesas dos últimos 6 meses. <Link href="/lancar">Lance seus gastos</Link> para calcular.
         </p>
       )}
     </section>

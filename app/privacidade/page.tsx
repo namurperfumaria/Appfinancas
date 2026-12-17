@@ -22,17 +22,17 @@ export default function PrivacyPage() {
 
       <h2>1. O que o app faz com seus dados</h2>
       <p>
-        O app lê os extratos que você envia, organiza os lançamentos em categorias, calcula indicadores e metas e, se você
+        O app guarda os gastos e as entradas que você lança, organiza os lançamentos em categorias, calcula indicadores e metas e, se você
         autorizar, permite que o seu consultor acompanhe esses dados. Não pedimos a senha do seu banco.
       </p>
       <p className="sub">
         Versão atual (MVP): todos os dados ficam apenas no navegador do seu dispositivo (armazenamento local) e não são
-        enviados aos nossos servidores. O arquivo do extrato é lido no próprio navegador e não é guardado.
+        enviados aos nossos servidores.
       </p>
 
       <h2>2. Dados que coletamos</h2>
       <ul>
-        <li><strong>Extratos e faturas</strong> que você envia: data, descrição, valor, identificador da transação e saldo informado no arquivo. Descrições podem conter nomes de pessoas e estabelecimentos (por exemplo, PIX enviados e recebidos);</li>
+        <li><strong>Lançamentos</strong> que você registra: data, descrição, valor, categoria e conta ou cartão. Descrições podem conter nomes de pessoas e estabelecimentos (por exemplo, um PIX para alguém);</li>
         <li><strong>Dados que você informa</strong>: nome do titular (para reconhecer transferências para você mesmo), contas, saldo da reserva, metas, correções de categoria e regras criadas;</li>
         <li><strong>Dados de cadastro</strong> (quando houver conta): nome, e-mail e dados de autenticação;</li>
         <li><strong>Dados de cobrança</strong> (planos pagos): plano, status de pagamento e identificadores do intermediador; não armazenamos o número completo do cartão;</li>
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
 
       <h2>3. Para que usamos e base legal (LGPD, art. 7º)</h2>
       <ul>
-        <li><strong>Prestar o serviço contratado</strong> (importar, categorizar, calcular indicadores, metas e cronograma): execução de contrato (art. 7º, V);</li>
+        <li><strong>Prestar o serviço contratado</strong> (registrar, categorizar, calcular indicadores, metas e cronograma): execução de contrato (art. 7º, V);</li>
         <li><strong>Compartilhar com o seu consultor</strong>: consentimento específico e destacado (art. 7º, I), que você pode revogar a qualquer momento;</li>
         <li><strong>Comunicações de marketing e ofertas</strong>: consentimento (art. 7º, I), opcional;</li>
         <li><strong>Cobrança, emissão de nota fiscal e guarda de registros</strong>: cumprimento de obrigação legal ou regulatória (art. 7º, II);</li>
@@ -69,14 +69,13 @@ export default function PrivacyPage() {
 
       <h2>5. Retenção e exclusão</h2>
       <ul>
-        <li>Arquivos de extrato: lidos e descartados após o processamento; guardamos apenas as transações extraídas;</li>
-        <li>Dados da conta e transações: enquanto a conta estiver ativa. Após o encerramento, excluídos ou anonimizados em até <Fill>prazo, ex.: 30 dias</Fill>;</li>
+                <li>Dados da conta e transações: enquanto a conta estiver ativa. Após o encerramento, excluídos ou anonimizados em até <Fill>prazo, ex.: 30 dias</Fill>;</li>
         <li>Registros de acesso: 6 meses (Marco Civil da Internet, art. 15); dados fiscais e de cobrança: pelo prazo exigido pela legislação tributária <Fill>confirmar prazo</Fill>;</li>
         <li>Logs de acesso do consultor: <Fill>prazo</Fill>, para fins de auditoria e defesa de direitos.</li>
       </ul>
       <p>
         Você pode apagar tudo a qualquer momento. No MVP, use “Excluir todos os dados” em{" "}
-        <Link href="/importar#configuracoes">Importar › Seus dados</Link>; limpar os dados do navegador também apaga as informações.
+        <Link href="/configuracoes#seus-dados">Conta › Seus dados</Link>; limpar os dados do navegador também apaga as informações.
       </p>
 
       <h2>6. Seus direitos (LGPD, art. 18)</h2>

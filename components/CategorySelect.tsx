@@ -10,6 +10,7 @@ export function CategorySelect({
   includeAll,
   label = "Categoria",
   className = "input",
+  kind,
 }: {
   value: string;
   onChange: (id: string) => void;
@@ -17,11 +18,18 @@ export function CategorySelect({
   includeAll?: boolean;
   label?: string;
   className?: string;
+  /** Lançamento manual: saída mostra despesas/investimentos; entrada mostra receitas. */
+  kind?: "saida" | "entrada";
 }) {
+  const roots = CATEGORIAS.filter((c) => {
+    if (!kind) return true;
+    if (c.id === "a_classificar" || c.tipo === "transferencia") return true;
+    return kind === "saida" ? c.tipo === "despesa" || c.tipo === "investimento" : c.tipo === "receita";
+  });
   return (
     <select className={className} id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
       {includeAll && <option value="">Todas as categorias</option>}
-      {CATEGORIAS.map((c) => (
+      {roots.map((c) => (
         <optgroup key={c.id} label={c.nome}>
           {includeAll && c.subcategorias.length > 1 && <option value={c.id}>{c.nome} (todas)</option>}
           {c.subcategorias.map((s) => (

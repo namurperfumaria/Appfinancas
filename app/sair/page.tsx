@@ -34,7 +34,7 @@ export default function SairPage() {
         </p>
         <div className="row-wrap">
           <Link href="/" className="btn btn-p">Voltar ao painel</Link>
-          <Link href="/importar#configuracoes" className="btn btn-s">Seus dados</Link>
+          <Link href="/configuracoes#seus-dados" className="btn btn-s">Seus dados</Link>
         </div>
       </div>
     );

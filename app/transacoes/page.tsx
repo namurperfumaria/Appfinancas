@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { getSubcategoria, isNeutral } from "@/lib/categorization/taxonomy";
-import { correctCategory } from "@/lib/services/finance";
+import { seriesSize } from "@/lib/services/manual";
+import { TxEditor } from "@/components/TxEditor";
 import { formatBRL, formatDayHeader, formatSignedBRL } from "@/lib/format/brl";
 import { stripAccents } from "@/lib/categorization/normalize";
 import { CategorySelect } from "@/components/CategorySelect";
@@ -73,14 +75,17 @@ export default function TransactionsPage() {
       <div className="head">
         <div>
           <div className="eyebrow">Transações</div>
-          <h1>Extrato categorizado</h1>
+          <h1>Seus lançamentos</h1>
           <p className="muted">
             <span className="num">{filtered.length}</span> lançamento(s) · entradas <span className="pos num">{formatBRL(totals.inflow)}</span> ·
             saídas <span className="num">{formatBRL(-totals.outflow)}</span>{" "}
             <span className="sub">(sem transferências e fatura)</span>
           </p>
         </div>
-        {!allMonths && <MonthPicker months={months} value={month} onChange={setMonth} />}
+        <div className="head-actions">
+          {!allMonths && <MonthPicker months={months} value={month} onChange={setMonth} />}
+          {!readOnly && <Link href="/lancar" className="btn btn-p btn-sm"><Icon name="plus" />Lançar</Link>}
+        </div>
       </div>
 
       <div className="card form-grid" style={{ marginBottom: 16 }}>
@@ -128,26 +133,11 @@ export default function TransactionsPage() {
               {g.items.map((t) => {
                 const sub = getSubcategoria(t.categoryId);
                 return (
-                  <TxRow
-                    key={t.id}
-                    categoryId={t.categoryId}
-                    title={t.merchant}
-                    meta={
-                      editing === t.id && !readOnly ? (
-                        <span className="row-wrap" style={{ width: "100%" }}>
-                          <CategorySelect
-                            className="input-sm"
-                            value={t.categoryId}
-                            label={`Categoria de ${t.merchant}`}
-                            onChange={async (id) => {
-                              await correctCategory(t.id, id, false, repos);
-                              setEditing(null);
-                              notifyDataChanged();
-                            }}
-                          />
-                          <button type="button" className="btn btn-g btn-sm" onClick={() => setEditing(null)}>Cancelar</button>
-                        </span>
-                      ) : (
+                  <Fragment key={t.id}>
+                    <TxRow
+                      categoryId={t.categoryId}
+                      title={t.merchant}
+                      meta={
                         <>
                           <CategoryChip categoryId={t.categoryId} onClick={readOnly ? undefined : () => setEditing(t.id)} title={`${sub.categoriaNome} › ${sub.nome}`} />
                           <span>{accName.get(t.accountId) ?? "—"}</span>
@@ -158,12 +148,29 @@ export default function TransactionsPage() {
                             </span>
                           )}
                           <span className="mono" title={t.description}>{t.description}</span>
+                          {!readOnly && editing !== t.id && (
+                            <button type="button" className="icon-btn-sm" onClick={() => setEditing(t.id)} aria-label={`Editar ${t.description}`}>
+                              <Icon name="edit" size={14} />
+                            </button>
+                          )}
                         </>
-                      )
-                    }
-                    value={formatSignedBRL(t.amount)}
-                    valueClass={isNeutral(t.categoryId) ? "neutral" : t.amount > 0 ? "pos" : ""}
-                  />
+                      }
+                      value={formatSignedBRL(t.amount)}
+                      valueClass={isNeutral(t.categoryId) ? "neutral" : t.amount > 0 ? "pos" : ""}
+                    />
+                    {editing === t.id && !readOnly && (
+                      <TxEditor
+                        tx={t}
+                        accounts={accounts}
+                        seriesCount={seriesSize(transactions, t)}
+                        repos={repos}
+                        onDone={(changed) => {
+                          setEditing(null);
+                          if (changed) notifyDataChanged();
+                        }}
+                      />
+                    )}
+                  </Fragment>
                 );
               })}
             </Fragment>

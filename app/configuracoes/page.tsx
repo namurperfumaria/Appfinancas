@@ -6,11 +6,14 @@ import { useAuth } from "@/components/AuthProvider";
 import { Icon } from "@/components/Icons";
 import { getLocalRepositories } from "@/lib/repositories";
 import { hasLocalData, localDataStats } from "@/lib/repositories/migration";
+import { SettingsCard } from "@/components/SettingsCard";
+import { useFinanceData } from "@/components/useFinanceData";
 
 const PAPEL: Record<string, string> = { cliente: "Cliente", consultor: "Consultor", admin: "Administrador" };
 
 export default function ConfiguracoesPage() {
   const { mode, user, perfil } = useAuth();
+  const { settings } = useFinanceData();
   const [localCount, setLocalCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export default function ConfiguracoesPage() {
             <div>
               <strong id="local-h">Dados só neste navegador</strong>
               <p>
-                A sincronização na nuvem ainda não foi configurada. Seus extratos, categorias e metas ficam guardados apenas neste navegador e neste
+                A sincronização na nuvem ainda não foi configurada. Seus lançamentos, categorias e metas ficam guardados apenas neste navegador e neste
                 dispositivo. Limpar os dados do navegador apaga tudo.
               </p>
             </div>
@@ -50,7 +53,7 @@ export default function ConfiguracoesPage() {
             dados deste navegador para a conta.
           </p>
           <div className="row-wrap">
-            <Link href="/importar#configuracoes" className="btn btn-s"><Icon name="download" />Exportar ou excluir meus dados</Link>
+            <Link href="/configuracoes#seus-dados" className="btn btn-s"><Icon name="download" />Exportar ou excluir meus dados</Link>
           </div>
         </section>
       ) : (
@@ -71,7 +74,7 @@ export default function ConfiguracoesPage() {
           </div>
           <div className="row-wrap">
             <Link href="/redefinir-senha" className="btn btn-s"><Icon name="lock" />Trocar senha</Link>
-            <Link href="/importar#configuracoes" className="btn btn-s"><Icon name="download" />Exportar ou excluir meus dados</Link>
+            <Link href="/configuracoes#seus-dados" className="btn btn-s"><Icon name="download" />Exportar ou excluir meus dados</Link>
             <Link href="/sair" className="btn btn-s btn-danger"><Icon name="logout" />Sair</Link>
           </div>
           {localCount !== null && localCount > 0 && (
@@ -98,6 +101,9 @@ export default function ConfiguracoesPage() {
       <p className="sub mt">
         <Link href="/termos">Termos de uso</Link> · <Link href="/privacidade">Política de privacidade</Link>
       </p>
+      <div className="mt">
+        <SettingsCard holderName={settings.holderName ?? ""} reserveBalance={settings.reserveBalance ?? 0} />
+      </div>
     </div>
   );
 }

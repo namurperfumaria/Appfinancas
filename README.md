@@ -20,6 +20,11 @@ futuro, os dados chegam automaticamente via **Open Finance Brasil** (agregador P
 
 ## O que já funciona
 
+- **Lançamento manual** (desde 17/12/2026, tela `/lancar`): gasto ou entrada, valor, descrição com categoria
+  sugerida (e "lembrar categoria"), data, conta ou cartão, compra **parcelada** (uma parcela por mês) e **gasto fixo**
+  mensal (3 a 36 meses). Editar e excluir em Lançamentos, com "só este / este e os próximos / todos".
+  A importação de arquivos saiu do app (`/importar` redireciona); o código dos leitores OFX/CSV/PDF continua em
+  `lib/parsers/` para uso futuro e para os dados de exemplo.
 - **Importar extrato** (arrastar e soltar): OFX 1.x (SGML) e 2.x (XML); CSV com detecção de separador
   (`;`, `,`, tab), datas `dd/mm/aaaa` e `aaaa-mm-dd`, valores `1.234,56` e `-1234.56`, colunas de crédito/débito
   separadas e perfis de Nubank (conta e fatura), Itaú, Inter, Bradesco, BB, Santander e C6. **PDF** de fatura
