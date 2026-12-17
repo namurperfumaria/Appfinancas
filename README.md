@@ -88,6 +88,7 @@ docs/                     # Plano de produto, design system, arquitetura, taxono
 - [docs/01-plano-produto.md](docs/01-plano-produto.md) — personas, taxonomia, métricas, escopo, LGPD
 - [docs/02-design-system.md](docs/02-design-system.md) — design system (tokens que substituirão as variáveis CSS de `app/globals.css`)
 - [docs/03-arquitetura.md](docs/03-arquitetura.md) — arquitetura, modelo de dados, migração para Supabase, segurança
+- [docs/04-analise-cobranca-nome.md](docs/04-analise-cobranca-nome.md) — análise do MVP (validações, lacunas, riscos), modelo de cobrança e opções de nome
 - [docs/categorias.json](docs/categorias.json) — taxonomia e regras consumidas pelo motor de categorização
 - [docs/prototipo/](docs/prototipo/) — protótipo visual
 

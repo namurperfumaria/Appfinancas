@@ -23,7 +23,7 @@ const nov = [
   tx("2026-11-15", "RESTAURANTE BOM", -1200), // necessidades (alimentação)
   tx("2026-11-03", "NETFLIX.COM", -100), // desejos
   tx("2026-11-20", "RENNER", -1900), // desejos
-  tx("2026-11-21", "ESTORNO RENNER", 0.01), // receita (reembolso) — irrelevante
+  tx("2026-11-21", "ESTORNO COMPRA", 0.01), // receita (reembolso sem loja conhecida) — irrelevante
   tx("2026-11-20", "TESOURO DIRETO", -1000), // aporte
   tx("2026-11-28", "PAGAMENTO FATURA CARTAO", -2500), // neutro
   tx("2026-11-29", "TRANSF ENTRE CONTAS", -700), // neutro
@@ -42,6 +42,12 @@ describe("resumo mensal e fluxo de caixa", () => {
   it("estorno em categoria de despesa reduz a despesa", () => {
     const s = summarizeMonth([tx("2026-11-01", "UBER *TRIP", -50), tx("2026-11-02", "UBER *TRIP", 20)], "2026-11");
     expect(s.expenses).toBe(30);
+  });
+
+  it("'ESTORNO <loja>' volta para a categoria da compra e reduz a despesa", () => {
+    const s = summarizeMonth([tx("2026-11-01", "RENNER", -200), tx("2026-11-03", "ESTORNO RENNER", 80)], "2026-11");
+    expect(s.expenses).toBe(120);
+    expect(s.income).toBe(0);
   });
 
   it("crédito 'A classificar' não vira estorno", () => {

@@ -104,7 +104,11 @@ describe("regras globais (tabela do plano de produto)", () => {
   });
 
   it("respeita o sentido: receita não é aplicada a débito; crédito prefere receita (estorno)", () => {
-    expect(cat("ESTORNO NETFLIX", 55.9)).toBe("receitas.reembolso");
+    expect(cat("ESTORNO NETFLIX", 55.9)).toBe("assinaturas.streaming_video"); // estorno volta para a categoria da compra
+    expect(cat("ESTORNO COMPRA", 50)).toBe("receitas.reembolso"); // sem estabelecimento conhecido
+    expect(cat("PAGAMENTO DE FATURA", -2000)).toBe("transferencias.fatura");
+    expect(cat("PAG FATURA NUBANK", -900)).toBe("transferencias.fatura");
+    expect(cat("99 TAXI", -20)).toBe("transporte.apps");
     expect(cat("NETFLIX.COM", 55.9)).toBe("assinaturas.streaming_video"); // estorno reduz a despesa
     expect(cat("PAGTO SALARIO DIARISTA", -1500)).not.toBe("receitas.salario");
   });

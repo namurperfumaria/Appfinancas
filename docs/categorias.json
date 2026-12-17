@@ -723,6 +723,48 @@
    "estabelecimento": "Fatura do cartão"
   },
   {
+   "padrao": "PAGAMENTO DE FATURA",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PAG FATURA",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PAGTO FATURA",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PAGAMENTO CARTAO DE CREDITO",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PAGTO CARTAO CREDITO",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "FATURA CARTAO",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "99 TAXI",
+   "tipo": "contem",
+   "categoria": "transporte.apps",
+   "estabelecimento": "99"
+  },
+  {
    "padrao": "PAGAMENTO RECEBIDO",
    "tipo": "contem",
    "categoria": "transferencias.fatura",

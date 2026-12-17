@@ -27,7 +27,10 @@ interface CompiledRule extends RegraGlobal {
   regex: RegExp;
 }
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const REFUND_RE = /\b(ESTORNO|ESTORNADO|DEVOLUCAO|CANCELAMENTO)( DE)?( COMPRA)?\b/;
+const REFUND_RE_ALL = new RegExp(REFUND_RE.source, "g");
+
+const escapeRe =(s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function compile(r: RegraGlobal): CompiledRule {
   const pattern = stripAccents(r.padrao).toUpperCase().trim();
@@ -130,6 +133,25 @@ export function categorize(
         merchantKey,
         merchant: "Conta própria",
         reason: "Transferência para o próprio titular",
+      };
+    }
+  }
+
+  // 3a. Estorno/devolução de uma compra: volta para a categoria da despesa original,
+  // para reduzir a despesa em vez de inflar a receita.
+  if (tx.amount > 0 && REFUND_RE.test(normalized)) {
+    const rest = normalized.replace(REFUND_RE_ALL, " ").replace(/\s+/g, " ").trim();
+    const original = rest
+      ? matchGlobalRules(rest).find((r) => getSubcategoria(r.categoria).tipo === "despesa")
+      : undefined;
+    if (original) {
+      return {
+        categoryId: original.categoria,
+        source: "regra",
+        normalizedDescription: normalized,
+        merchantKey,
+        merchant: friendlyMerchant(coreDescription(rest), rest, original),
+        reason: `Estorno de "${original.pattern}": reduz a despesa`,
       };
     }
   }
