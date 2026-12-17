@@ -25,7 +25,9 @@ async function lerPedido(request: Request): Promise<{ chave: string; texto: stri
   let chave = bearer;
   let msg = "";
   if (tipo.includes("application/json")) {
-    const j = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const bruto = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    // aceita "Chave"/"Texto" com maiúscula ou espaço sobrando (o app Atalhos facilita esse erro)
+    const j = Object.fromEntries(Object.entries(bruto ?? {}).map(([k, v]) => [k.trim().toLowerCase(), v]));
     chave = String(j.chave ?? chave ?? "");
     msg = String(j.texto ?? j.text ?? "");
   } else if (tipo.includes("form")) {
