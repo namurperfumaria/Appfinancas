@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   if (!cfg || !segredo) return texto("O lançamento pelo atalho ainda não está ativo.", 503);
 
   const { chave, texto: msg } = await lerPedido(request);
-  if (!CHAVE_RE.test(chave)) return texto("Chave do atalho inválida. Gere uma nova no app, em Conta > Atalho do iPhone.", 401);
+  if (!CHAVE_RE.test(chave)) return texto("Atalho ainda sem chave. No app No Centavo, vá em Conta > Atalho do iPhone, toque em Gerar chave (ela já fica copiada) e rode o atalho de novo.", 401);
   const tk = "tk:" + createHash("sha256").update(chave).digest("hex");
 
   const db = createClient(cfg.url, cfg.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
   try {
     const ctx = await call<WaContexto | null>("whatsapp_contexto", {});
-    if (!ctx) return texto("Chave do atalho inválida ou trocada. Gere uma nova no app, em Conta > Atalho do iPhone.", 401);
+    if (!ctx) return texto("Chave do atalho trocada ou desligada. No app, vá em Conta > Atalho do iPhone, toque em Gerar chave nova (ela já fica copiada) e rode o atalho de novo.", 401);
     let resposta = "";
     const deps: WaDeps = {
       canal: "atalho",

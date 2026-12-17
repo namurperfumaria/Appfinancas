@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
+/** Link do iCloud do atalho "Lançar Gasto" para clientes (sem chave dentro; ele lê a chave copiada). */
+export const ATALHO_ICLOUD = process.env.NEXT_PUBLIC_ATALHO_ICLOUD ?? "";
+
 interface Estado {
   criado_em: string;
   usado_em: string | null;
@@ -44,7 +47,15 @@ export function AtalhoCard({ userId }: { userId: string }) {
     const { data, error } = await db.rpc("atalho_gerar_chave");
     setBusy(false);
     if (error) return setErro("Não foi possível gerar a chave agora. Tente de novo.");
-    setChave(String(data));
+    const nova = String(data);
+    setChave(nova);
+    // já copia: o atalho dos clientes lê a chave da área de transferência na primeira vez
+    try {
+      await navigator.clipboard.writeText(nova);
+      setCopiado("chave");
+    } catch {
+      /* o botão Copiar continua disponível */
+    }
     await carregar();
   };
 
@@ -77,6 +88,21 @@ export function AtalhoCard({ userId }: { userId: string }) {
         início e digite. O gasto entra aqui na hora, já com categoria.
       </p>
 
+      {ATALHO_ICLOUD && (
+        <ol className="atalho-rapido">
+          <li>
+            <strong>Ative:</strong> toque em <em>{estado ? "Gerar chave nova" : "Gerar minha chave"}</em>. A chave já fica copiada.
+          </li>
+          <li>
+            <strong>Instale:</strong>{" "}
+            <a href={ATALHO_ICLOUD} target="_blank" rel="noreferrer">toque aqui e depois em “Adicionar Atalho”</a>.
+          </li>
+          <li>
+            <strong>Ligue:</strong> rode o atalho uma vez (toque nele no app Atalhos) e permita colar. Pronto, ele guarda sua chave.
+          </li>
+        </ol>
+      )}
+
       {estado === undefined ? (
         <p className="sub">Carregando…</p>
       ) : chave ? (
@@ -108,8 +134,8 @@ export function AtalhoCard({ userId }: { userId: string }) {
         {estado && <button type="button" className="btn btn-s btn-danger" onClick={revogar} disabled={busy}>Desligar</button>}
       </div>
 
-      <details className="atalho-passos" open={Boolean(chave)}>
-        <summary>Como montar o atalho (5 minutos)</summary>
+      <details className="atalho-passos" open={Boolean(chave) && !ATALHO_ICLOUD}>
+        <summary>{ATALHO_ICLOUD ? "Prefere montar o atalho você mesmo?" : "Como montar o atalho (5 minutos)"}</summary>
         <ol>
           <li>Abra o app <strong>Atalhos</strong> (já vem no iPhone) e toque em <strong>+</strong>.</li>
           <li>

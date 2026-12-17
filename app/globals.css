@@ -443,3 +443,4 @@ button.chip[aria-pressed=true] { border-color: var(--cor-primaria); background: 
 .atalho-passos ul { padding-left: 18px; margin: 6px 0; display: grid; gap: 4px; }
 .atalho-url { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
 .atalho-url code { font-size: 13px; word-break: break-all; padding: 6px 8px; border-radius: 8px; background: var(--surface-2, rgba(29, 58, 110, 0.06)); }
+.atalho-rapido { padding-left: 20px; display: grid; gap: 8px; margin: 0; }
