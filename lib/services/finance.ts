@@ -1,5 +1,6 @@
-import type { Account, Transaction } from "@/lib/domain/types";
+import type { Account, ParsedTransaction, Transaction } from "@/lib/domain/types";
 import { applyUserRules, postProcess, processImport, ruleFromCorrection } from "@/lib/categorization";
+import { normalizeDescription } from "@/lib/categorization/normalize";
 import { manualUpload } from "@/lib/integrations";
 import { getRepositories, type Repositories } from "@/lib/repositories";
 import { newId } from "@/lib/id";
@@ -10,6 +11,8 @@ export interface ImportSummary {
   format: string;
   profile?: string;
   added: number;
+  /** Lançamentos que estavam com o sinal trocado e foram corrigidos pelo reenvio do PDF. */
+  fixed?: number;
   duplicates: number;
   uncategorized: number;
   warnings: string[];
@@ -41,6 +44,24 @@ export async function importPdf(
   return importParsed(fileName, parsed, accountId, opts.repos);
 }
 
+/** Mapa id → chave de dedup dos lançamentos existentes que são o "espelho" (sinal oposto) de um novo. */
+export function findInvertedMatches(incoming: ParsedTransaction[], existing: Transaction[]): Map<string, string> {
+  const byKey = new Map<string, Transaction[]>();
+  const k = (date: string, amount: number, desc: string) => `${date}|${amount.toFixed(2)}|${normalizeDescription(desc)}`;
+  for (const t of existing) {
+    if (t.categorySource === "manual") continue;
+    const key = k(t.date, t.amount, t.description);
+    byKey.set(key, [...(byKey.get(key) ?? []), t]);
+  }
+  const out = new Map<string, string>();
+  for (const tx of incoming) {
+    const list = byKey.get(k(tx.date, -tx.amount, tx.description));
+    const hit = list?.shift();
+    if (hit) out.set(hit.id, hit.dedupKey);
+  }
+  return out;
+}
+
 async function importParsed(
   fileName: string,
   parsed: ParseResult,
@@ -53,15 +74,28 @@ async function importParsed(
     repos.rules.list(),
     repos.settings.get(),
   ]);
+
+  // PDF reenviado: lançamentos que antes entraram com o sinal trocado (mesma data, descrição e valor
+  // com sinal oposto) são substituídos pela leitura nova, em vez de ficarem duplicados.
+  let existing = await repos.transactions.list();
+  let fixed = 0;
+  if (parsed.format === "pdf") {
+    const inverted = findInvertedMatches(parsed.transactions, existing.filter((t) => t.accountId === accountId));
+    if (inverted.size) {
+      fixed = inverted.size;
+      existing = existing.filter((t) => !inverted.has(t.id));
+      for (const key of inverted.values()) existingKeys.delete(key);
+    }
+  }
+
   const outcome = processImport(parsed.transactions, {
     existingKeys,
     userRules,
     holderName: settings.holderName,
     importId: newId(),
   });
-  if (outcome.added.length) {
-    const all = [...(await repos.transactions.list()), ...outcome.added];
-    await repos.transactions.saveAll(postProcess(all));
+  if (outcome.added.length || fixed) {
+    await repos.transactions.saveAll(postProcess([...existing, ...outcome.added]));
   }
   if (parsed.account?.balance !== undefined) {
     const acc = await repos.accounts.get(accountId);
@@ -71,7 +105,8 @@ async function importParsed(
     fileName,
     format: parsed.format,
     profile: parsed.profile,
-    added: outcome.added.length,
+    added: Math.max(0, outcome.added.length - fixed),
+    fixed,
     duplicates: outcome.duplicates,
     uncategorized: outcome.uncategorized,
     warnings: parsed.warnings,

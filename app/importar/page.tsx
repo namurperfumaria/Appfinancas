@@ -193,7 +193,9 @@ export default function ImportPage() {
                   <div>
                     <strong>{r.fileName}</strong> <span className="sub">{r.format.toUpperCase()}{r.profile ? ` · ${r.profile}` : ""}</span>
                     <p>
-                      <span className="num">{r.added}</span> novos · <span className="num">{r.duplicates}</span> duplicados ignorados ·{" "}
+                      <span className="num">{r.added}</span> novos ·{" "}
+                      {r.fixed ? <><span className="num">{r.fixed}</span> corrigidos (sinal estava trocado) · </> : null}
+                      <span className="num">{r.duplicates}</span> duplicados ignorados ·{" "}
                       <span className="num">{r.uncategorized}</span> a classificar
                     </p>
                     {r.warnings.length > 0 && <p className="sub">{r.warnings.slice(0, 3).join(" ")}</p>}

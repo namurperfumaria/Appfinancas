@@ -765,6 +765,24 @@
    "estabelecimento": "99"
   },
   {
+   "padrao": "DEBITO AUTOMATICO FATURA",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "FATURAITAU",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
+   "padrao": "PAGAMENTO CARTAO CREDITO",
+   "tipo": "contem",
+   "categoria": "transferencias.fatura",
+   "estabelecimento": "Fatura do cartão"
+  },
+  {
    "padrao": "PAGAMENTO RECEBIDO",
    "tipo": "contem",
    "categoria": "transferencias.fatura",

@@ -124,3 +124,110 @@ describe("itemsToLines", () => {
     ]);
   });
 });
+
+describe("entrada x saída (correção de 17/12: PIX recebido entrando como saída)", () => {
+  const run = (lines: string[], extra: Partial<Parameters<typeof parsePdfLines>[1]> = {}) =>
+    parsePdfLines([lines], { ...opts, ...extra });
+  const amounts = (r: ReturnType<typeof parsePdfLines>) => r.transactions.map((t) => [t.description, t.amount]);
+
+  // extrato do Itaú que cita fatura e limite: antes era lido como fatura e todos os sinais inverteram
+  const itau = [
+    "ITAU UNIBANCO S.A.",
+    "EXTRATO CONTA CORRENTE AGENCIA 1234 CONTA 12345-6",
+    "LIMITE DA CONTA 1.000,00",
+    "02/01/2026 PIX RECEBIDO NOELI MUELLER 125,00",
+    "07/01/2026 PIX ENVIADO ARTHUR NEVES -210,00",
+    "08/01/2026 DEBITO AUTOMATICO FATURA ITAU UNICLASS MC -4.008,15",
+    "15/01/2026 SALARIO CORTEVA AGRISCIENCE DO 2.620,74",
+    "19/01/2026 PAGAMENTO BOLETO CONDOMINIO -58,43",
+  ];
+
+  it("extrato que cita 'fatura' e 'limite' continua extrato", () => {
+    const r = run(itau);
+    expect(r.account?.creditCard).toBe(false);
+    expect(amounts(r)).toEqual([
+      ["PIX RECEBIDO NOELI MUELLER", 125],
+      ["PIX ENVIADO ARTHUR NEVES", -210],
+      ["DEBITO AUTOMATICO FATURA ITAU UNICLASS MC", -4008.15],
+      ["SALARIO CORTEVA AGRISCIENCE DO", 2620.74],
+      ["PAGAMENTO BOLETO CONDOMINIO", -58.43],
+    ]);
+  });
+
+  it("extrato enviado numa conta de cartão é lido como extrato e avisa", () => {
+    const r = run(itau, { creditCard: true });
+    expect(r.account?.creditCard).toBe(false);
+    expect(r.warnings.join(" ")).toMatch(/parece extrato/);
+    expect(r.transactions[0].amount).toBe(125);
+  });
+
+  it("traço solto antes do valor não transforma PIX recebido em saída", () => {
+    const r = run(["EXTRATO", "02/11/2026 PIX RECEBIDO - FULANO - 100,00", "03/11/2026 COMPRA MERCADO -50,00"]);
+    expect(amounts(r)).toEqual([
+      ["PIX RECEBIDO - FULANO", 100],
+      ["COMPRA MERCADO", -50],
+    ]);
+  });
+
+  it("seções 'Total de entradas' e 'Total de saídas' dão o sentido (estilo Nubank conta)", () => {
+    const r = run([
+      "EXTRATO NU PAGAMENTOS",
+      "02 NOV 2026 Total de entradas + 1.500,00",
+      "Transferência recebida pelo Pix FULANO DE TAL 1.500,00",
+      "Total de saídas - 200,00",
+      "Transferência enviada pelo Pix CICLANO 150,00",
+      "Compra no débito PADARIA 50,00",
+      "03 NOV 2026 Total de entradas + 10,00",
+      "Reembolso LOJA X 10,00",
+    ]);
+    expect(amounts(r)).toEqual([
+      ["TRANSFERENCIA RECEBIDA PELO PIX FULANO DE TAL", 1500],
+      ["TRANSFERENCIA ENVIADA PELO PIX CICLANO", -150],
+      ["COMPRA NO DEBITO PADARIA", -50],
+      ["REEMBOLSO LOJA X", 10],
+    ]);
+  });
+
+  it("aceita (+) e (-) depois do valor (estilo Banco do Brasil)", () => {
+    const r = run(["EXTRATO DE CONTA CORRENTE", "02/11/2026 PIX - RECEBIDO FULANO 100,00 (+)", "03/11/2026 PIX - ENVIADO CICLANO 40,00 (-)"]);
+    expect(amounts(r)).toEqual([
+      ["PIX - RECEBIDO FULANO", 100],
+      ["PIX - ENVIADO CICLANO", -40],
+    ]);
+  });
+
+  it("sem sinal: PIX recebido é entrada e PIX enviado é saída pelas palavras", () => {
+    const r = run(["EXTRATO", "02/11/2026 PIX RECEBIDO FULANO 100,00", "03/11/2026 PIX ENVIADO CICLANO 40,00", "04/11/2026 TED RECEBIDA EMPRESA 900,00"]);
+    expect(amounts(r).map((x) => x[1])).toEqual([100, -40, 900]);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("fatura de verdade continua fatura", () => {
+    const r = run(["FATURA DO CARTAO", "TOTAL DA FATURA 300,00", "VENCIMENTO 10/12/2026", "LIMITE TOTAL 5.000,00", "05/11 LOJA A 300,00", "06/11 PAGAMENTO EFETUADO -500,00"]);
+    expect(r.account?.creditCard).toBe(true);
+    expect(amounts(r)).toEqual([
+      ["LOJA A", -300],
+      ["PAGAMENTO DE FATURA", 500],
+    ]);
+  });
+
+  it("reenviar o PDF corrige lançamentos que entraram com o sinal trocado", async () => {
+    const repos = createKvRepositories(new MemoryStore());
+    await ensureAccount({ id: "itau", nome: "Itaú", tipo: "corrente" }, repos);
+    const bytes = pdf("extrato-itau.pdf");
+    const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    await importPdf("extrato.pdf", ab, "itau", { repos, today });
+    // simula a importação antiga, com todos os sinais invertidos
+    const broken = (await repos.transactions.list()).map((t) => ({ ...t, amount: -t.amount, dedupKey: t.dedupKey.replace(`|${t.amount.toFixed(2)}|`, `|${(-t.amount).toFixed(2)}|`) }));
+    await repos.transactions.saveAll(broken);
+    const r = await importPdf("extrato.pdf", ab, "itau", { repos, today });
+    expect(r.fixed).toBe(5);
+    expect(r.added).toBe(0);
+    const all = await repos.transactions.list();
+    expect(all).toHaveLength(5);
+    expect(all.find((t) => t.description.startsWith("SALARIO"))?.amount).toBe(6200);
+    const again = await importPdf("extrato.pdf", ab, "itau", { repos, today });
+    expect(again.fixed).toBe(0);
+    expect(again.added).toBe(0);
+  });
+});

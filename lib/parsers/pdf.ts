@@ -33,7 +33,7 @@ const MONTHS: Record<string, number> = {
   AGO: 8, AUG: 8, SET: 9, SEP: 9, OUT: 10, OCT: 10, NOV: 11, DEZ: 12, DEC: 12,
 };
 
-const MONEY_RE = /^[-+]?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}[DC-]?$/i;
+const MONEY_RE = /^[-+~]?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}[DC-]?$/i;
 
 /** Linhas que nunca são lançamentos (comparadas sem acento, em maiúsculas). */
 const SKIP_START = [
@@ -51,8 +51,28 @@ const SKIP_ANYWHERE = [
   /\bSALDO\b$/, /\bRENDIMENTO (BRUTO|LIQUIDO) DO MES\b/,
 ];
 
-const CREDIT_WORDS =
-  /\b(RECEBID[OA]|RECEBIMENTO|SALARIO|PROVENTOS?|DEPOSITO|CREDITO|ESTORNO|DEVOLUCAO|REEMBOLSO|RENDIMENTOS?|RESGATE|PIX RECEB|TED RECEB|DOC RECEB|TRANSF(ERENCIA)? RECEB)/;
+/**
+ * Palavras que dizem o sentido do lançamento quando o PDF não traz sinal.
+ * Entrada vence saída quando as duas aparecem ("PAGAMENTO RECEBIDO", "ESTORNO DE COMPRA").
+ */
+export const INFLOW_WORDS =
+  /\b(RECEBID[OA]S?|RECEBIMENTO|RECEB|RCBD|CRED(ITO)?S?|CR|ENTRADA|DEPOSITO|DEP|SALARIO|PROVENTOS?|ESTORNO|ESTORNADO|DEVOLUCAO|DEVOLVIDO|REEMBOLSO|RESSARCIMENTO|CASHBACK|RENDIMENTOS?|REND|JUROS RECEBIDOS|DIVIDENDOS?|RESGATE|PORTABILIDADE DE SALARIO)\b/;
+export const OUTFLOW_WORDS =
+  /\b(ENVIAD[OA]S?|ENVIO|EMITID[OA]|PAGAMENTO|PAGTO|PGTO|PAG|PAGO|COMPRA|COMPRAS|DEBITO|DEB|DB|SAQUE|TARIFA|TAR|ANUIDADE|APLICACAO|APLIC|BOLETO|SAIDA|IOF|JUROS|MULTA|ENCARGOS?)\b/;
+
+/** Sentido pelas palavras: 1 entrada, -1 saída, 0 não dá para saber. */
+export function directionFromWords(desc: string): 1 | -1 | 0 {
+  if (INFLOW_WORDS.test(desc)) return 1;
+  if (OUTFLOW_WORDS.test(desc)) return -1;
+  return 0;
+}
+
+/** Títulos de seção que valem para os lançamentos abaixo deles. */
+function sectionFromHeader(desc: string): 1 | -1 | 0 {
+  if (/^(TOTAL DE )?(ENTRADAS|CREDITOS|RECEBIMENTOS|DINHEIRO QUE ENTROU|VALORES RECEBIDOS)\b/.test(desc)) return 1;
+  if (/^(TOTAL DE )?(SAIDAS|DEBITOS|DINHEIRO QUE SAIU|VALORES ENVIADOS)\b/.test(desc)) return -1;
+  return 0;
+}
 
 const BANKS: [RegExp, string][] = [
   [/\bNU PAGAMENTOS\b|\bNUBANK\b/, "nubank"],
@@ -169,43 +189,58 @@ function resolveYear(hit: DateHit, ref: Date): string | null {
 
 interface MoneyToken {
   value: number;
-  signed: boolean;
+  /** "forte": -100,00 / 100,00 D / −R$ 100. "fraco": menos solto ("- 100,00"), pode ser só um separador. */
+  sign: "forte" | "fraco" | "nenhum";
 }
 
 function readMoney(token: string): MoneyToken | null {
   if (!MONEY_RE.test(token)) return null;
   let s = token;
   let negative = false;
-  let signed = false;
+  let sign: MoneyToken["sign"] = "nenhum";
   if (/[DC]$/i.test(s)) {
     negative = /D$/i.test(s);
-    signed = true;
+    sign = "forte";
     s = s.slice(0, -1);
   } else if (s.endsWith("-")) {
     negative = true;
-    signed = true;
+    sign = "forte";
     s = s.slice(0, -1);
   }
   if (s.startsWith("-")) {
     negative = !negative;
-    signed = true;
+    sign = "forte";
+    s = s.slice(1);
+  } else if (s.startsWith("~")) {
+    negative = !negative;
+    if (sign === "nenhum") sign = "fraco";
     s = s.slice(1);
   } else if (s.startsWith("+")) {
-    signed = true;
+    sign = "forte";
     s = s.slice(1);
   }
   const n = Number(s.replace(/\./g, "").replace(",", "."));
   if (!Number.isFinite(n)) return null;
-  return { value: negative ? -n : n, signed };
+  return { value: negative ? -n : n, sign };
 }
 
-/** Junta "R$", sinais e D/C soltos aos números: "- R$ 1.234,56 D" → "-1.234,56D". */
-function tokenize(line: string): string[] {
+/**
+ * Junta "R$", sinais e D/C soltos aos números: "−R$ 1.234,56" → "-1.234,56", "100,00 (+)" → "100,00C".
+ * Um menos separado por espaço ("FULANO - 100,00") vira "~": sinal fraco, que pode ser só um traço.
+ */
+export function tokenize(line: string): string[] {
   const s = line
-    .replace(/([-+])\s*R\$\s*/g, "$1")
-    .replace(/R\$\s*([-+])?\s*/g, "$1")
-    .replace(/(^|\s)([-+])\s+(?=\d)/g, "$1$2")
+    .replace(/(\d,\d{2})\s*\(\+\)/g, "$1C")
+    .replace(/(\d,\d{2})\s*\(-\)/g, "$1D")
+    .replace(/-\s+R\$\s*/g, "~")
+    .replace(/\+\s*R\$\s*/g, "+")
+    .replace(/-R\$\s*/g, "-")
+    .replace(/R\$\s*([-+])\s*/g, "$1")
+    .replace(/R\$\s*/g, "")
+    .replace(/(^|\s)-\s+(?=\d)/g, "$1~")
+    .replace(/(^|\s)\+\s+(?=\d)/g, "$1+")
     .replace(/(\d,\d{2})\s+([DC])(?=\s|$)/g, "$1$2")
+    .replace(/(\d,\d{2})\s+\+(?=\s|$)/g, "$1C")
     .replace(/(\d,\d{2})\s+-(?=\s|$)/g, "$1-");
   return s.split(" ").filter(Boolean);
 }
@@ -241,7 +276,9 @@ interface Candidate {
   date: string;
   description: string;
   amount: number;
-  signed: boolean;
+  sign: MoneyToken["sign"];
+  /** Sentido pela seção do PDF (ENTRADAS/SAÍDAS), quando há. */
+  section: 1 | -1 | 0;
   balance?: number;
   /** Linha de saldo (não é lançamento). */
   balanceOnly?: boolean;
@@ -251,8 +288,23 @@ export function detectPdfBank(text: string): string | undefined {
   return BANKS.find(([re]) => re.test(text))?.[1];
 }
 
+const CARD_MARKERS = /\b(TOTAL DA FATURA|TOTAL A PAGAR|PAGAMENTO MINIMO|VALOR MINIMO|LIMITE DE CREDITO|LIMITE TOTAL|LIMITE DISPONIVEL|FATURA ANTERIOR|MELHOR DIA DE COMPRA|RESUMO DA FATURA|ENCARGOS DO ROTATIVO)\b/g;
+const ACCOUNT_MARKERS = /\b(EXTRATO|SALDO ANTERIOR|SALDO INICIAL|SALDO FINAL|SALDO DO DIA|SALDO EM CONTA|SALDO DISPONIVEL|TOTAL DE ENTRADAS|TOTAL DE SAIDAS|PIX RECEBIDO|TRANSFERENCIA RECEBIDA|TED RECEBIDA|AGENCIA)\b/g;
+
+/**
+ * Fatura de cartão ou extrato? Conta marcas de cada tipo. Um extrato de conta costuma citar
+ * "pagamento de fatura" e "cartão", então só essas palavras não bastam.
+ */
+export function statementKind(text: string): "fatura" | "extrato" | "incerto" {
+  const card = new Set(text.match(CARD_MARKERS) ?? []).size + (/\bVENCIMENTO\b/.test(text) && /\bFATURA\b/.test(text) ? 1 : 0);
+  const account = new Set(text.match(ACCOUNT_MARKERS) ?? []).size;
+  if (card >= 2 && card > account) return "fatura";
+  if (account >= 1 && account >= card) return "extrato";
+  return "incerto";
+}
+
 export function looksLikeCreditCardStatement(text: string): boolean {
-  return /\bFATURA\b/.test(text) && /\b(VENCIMENTO|LIMITE|PAGAMENTO MINIMO|CARTAO)\b/.test(text) && !/\bEXTRATO DE CONTA\b/.test(text);
+  return statementKind(text) === "fatura";
 }
 
 /**
@@ -269,12 +321,20 @@ export function parsePdfLines(pages: string[][], options: PdfParseOptions): Pars
   }
   const today = options.today ?? new Date();
   const ref = referenceDate(lines, today);
-  const creditCard = options.creditCard ?? looksLikeCreditCardStatement(fullText);
-  const bank = detectPdfBank(fullText);
+  const kind = statementKind(fullText);
   const warnings: string[] = [];
+  let creditCard = options.creditCard ?? kind === "fatura";
+  if (options.creditCard && kind === "extrato") {
+    creditCard = false;
+    warnings.push("Este PDF parece extrato de conta, não fatura de cartão. Li como extrato: entradas como entrada e saídas como saída.");
+  } else if (options.creditCard === false && kind === "fatura") {
+    warnings.push("Este PDF parece fatura de cartão, mas a conta escolhida não é cartão. Confira se as compras entraram como saída.");
+  }
+  const bank = detectPdfBank(fullText);
 
   const candidates: Candidate[] = [];
   let currentDate: string | null = null;
+  let section: 1 | -1 | 0 = 0;
 
   for (const line of lines) {
     const tokens = tokenize(line);
@@ -305,15 +365,21 @@ export function parsePdfLines(pages: string[][], options: PdfParseOptions): Pars
       end -= 1;
     }
 
-    if (date) currentDate = date;
+    if (date) {
+      if (date !== currentDate) section = 0; // novo dia: a seção anterior não vale mais
+      currentDate = date;
+    }
+    const head = cleanDescription(tokens.slice(i, money.length ? end : tokens.length));
+    const sec = sectionFromHeader(head);
+    if (sec) section = sec;
     if (!money.length) continue;
 
-    const description = cleanDescription(tokens.slice(i, end));
+    const description = head;
     if (!description || !/[A-Z]{2,}/.test(description)) continue;
     if (shouldSkip(description)) {
       // linha de saldo: guarda o valor para deduzir o sinal dos próximos lançamentos
       if (/\bSALDO\b/.test(description) && money.length === 1) {
-        candidates.push({ date: date ?? currentDate ?? "", description, amount: 0, signed: false, balance: money[0].value, balanceOnly: true });
+        candidates.push({ date: date ?? currentDate ?? "", description, amount: 0, sign: "nenhum", section: 0, balance: money[0].value, balanceOnly: true });
       }
       continue;
     }
@@ -326,7 +392,8 @@ export function parsePdfLines(pages: string[][], options: PdfParseOptions): Pars
       date: useDate,
       description,
       amount: value.value,
-      signed: value.signed,
+      sign: value.sign,
+      section,
       balance: balance?.value,
     });
   }
@@ -337,27 +404,45 @@ export function parsePdfLines(pages: string[][], options: PdfParseOptions): Pars
     );
   }
 
-  const anySigned = candidates.some((c) => !c.balanceOnly && c.signed && c.amount < 0);
+  const real = candidates.filter((c) => !c.balanceOnly);
+  // o PDF marca as saídas com sinal forte? então valor sem sinal é entrada
+  const fileHasStrongNegatives = real.some((c) => c.sign === "forte" && c.amount < 0);
   const transactions: ParsedTransaction[] = [];
   let prevBalance: number | undefined;
+  let guessed = 0;
 
   for (const c of candidates) {
     if (c.balanceOnly) {
       prevBalance = c.balance;
       continue;
     }
-    let amount = c.amount;
+    const abs = Math.abs(c.amount);
+    const words = directionFromWords(c.description);
+    let amount: number;
+
     if (creditCard) {
-      // fatura: positivo no PDF = compra (saída); negativo = pagamento/estorno (entrada)
-      amount = -amount;
-    } else if (!anySigned) {
-      const abs = Math.abs(amount);
-      if (c.balance !== undefined && prevBalance !== undefined) {
-        const diffIn = Math.abs(prevBalance + abs - c.balance);
-        const diffOut = Math.abs(prevBalance - abs - c.balance);
-        amount = diffIn < diffOut ? abs : -abs;
-      } else {
-        amount = CREDIT_WORDS.test(c.description) ? abs : -abs;
+      // fatura: valor sem sinal = compra (saída); negativo = pagamento/estorno (entrada)
+      if (c.sign === "forte") amount = -c.amount;
+      else if (c.sign === "fraco") amount = words === -1 ? -abs : abs;
+      else amount = words === 1 || /^(PAGAMENTO|PAGTO|PGTO)\b/.test(c.description) ? abs : -abs;
+    } else {
+      const byBalance =
+        c.balance !== undefined && prevBalance !== undefined
+          ? Math.abs(prevBalance + abs - c.balance) < 0.015
+            ? 1
+            : Math.abs(prevBalance - abs - c.balance) < 0.015
+              ? -1
+              : 0
+          : 0;
+      if (byBalance) amount = byBalance * abs; // a coluna de saldo não mente
+      else if (c.sign === "forte") amount = c.amount;
+      else if (c.section) amount = c.section * abs;
+      else if (c.sign === "fraco") amount = words === 1 ? abs : c.amount; // "FULANO - 100,00": o traço pode ser só separador
+      else if (words) amount = words * abs;
+      else if (fileHasStrongNegatives) amount = abs; // o banco põe sinal nas saídas; sem sinal = entrada
+      else {
+        amount = -abs;
+        guessed += 1;
       }
     }
     if (c.balance !== undefined) prevBalance = c.balance;
@@ -369,8 +454,8 @@ export function parsePdfLines(pages: string[][], options: PdfParseOptions): Pars
     transactions.push({ date: c.date, description, amount: Math.round(amount * 100) / 100, accountId: options.accountId });
   }
 
-  if (!creditCard && !anySigned && !candidates.some((c) => c.balance !== undefined)) {
-    warnings.push("O PDF não mostra se cada valor é entrada ou saída. Confira as entradas na revisão.");
+  if (guessed > 0) {
+    warnings.push(`Em ${guessed} lançamento(s) o PDF não mostra se é entrada ou saída; considerei saída. Confira na revisão.`);
   }
 
   const profile = `pdf${bank ? `-${bank}` : ""}-${creditCard ? "fatura" : "extrato"}`;
