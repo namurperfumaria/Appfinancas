@@ -2,22 +2,29 @@
 
 import { useMemo, useState } from "react";
 import { detectRecurrences, type Recurrence } from "@/lib/categorization/recurrence";
-import { categoryLabel, isNeutral } from "@/lib/categorization/taxonomy";
+import { isNeutral } from "@/lib/categorization/taxonomy";
 import { dailySpending } from "@/lib/metrics";
-import { formatBRL, formatBRLCompact, formatDate, formatMonth } from "@/lib/format/brl";
+import { formatBRL, formatBRLCompact, formatCompactNumber, formatDate, formatDateShort, formatDayHeader, formatMonth, formatSignedBRL } from "@/lib/format/brl";
 import { MonthPicker } from "@/components/MonthPicker";
+import { CategoryChip, Kpi, TxRow } from "@/components/ui";
 import { useFinanceData } from "@/components/useFinanceData";
 
-const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 interface Predicted {
   date: string;
   rec: Recurrence;
 }
 
+function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function SchedulePage() {
   const { loading, transactions, months, month, setMonth } = useFinanceData();
   const [selected, setSelected] = useState<string | null>(null);
+  const today = todayIso();
 
   const data = useMemo(() => {
     const [y, m] = month.split("-").map(Number);
@@ -32,7 +39,8 @@ export default function SchedulePage() {
         const lastMonth = r.lastDate.slice(0, 7);
         return lastMonth < month && !seen.has(`${r.merchantKey}|${r.averageAmount < 0 ? "D" : "C"}`);
       })
-      .map((r) => ({ date: `${month}-${String(Math.min(r.dayOfMonth, days)).padStart(2, "0")}`, rec: r }));
+      .map((r) => ({ date: `${month}-${String(Math.min(r.dayOfMonth, days)).padStart(2, "0")}`, rec: r }))
+      .sort((a, b) => a.date.localeCompare(b.date));
     const maxExpense = Math.max(1, ...[...daily.values()].map((d) => d.expenses));
     const totalExpenses = [...daily.values()].reduce((s, d) => s + d.expenses, 0);
     const predictedOut = -predicted.filter((p) => p.rec.averageAmount < 0).reduce((s, p) => s + p.rec.averageAmount, 0);
@@ -48,120 +56,137 @@ export default function SchedulePage() {
   ];
   const dayTx = selected ? data.monthTx.filter((t) => t.date === selected) : [];
   const dayPred = selected ? data.predicted.filter((p) => p.date === selected) : [];
+  const dayTotal = dayTx.reduce((s, t) => s + (t.amount < 0 && !isNeutral(t.categoryId) ? -t.amount : 0), 0);
+  const outCount = data.predicted.filter((p) => p.rec.averageAmount < 0).length;
+  const title = formatMonth(month);
 
   return (
-    <div className="stack">
-      <div className="page-header">
+    <div>
+      <div className="head">
         <div>
-          <h1>Cronograma mensal</h1>
-          <p className="muted">Gastos por dia em {formatMonth(month)} e contas recorrentes previstas.</p>
+          <div className="eyebrow">Cronograma</div>
+          <h1>{title.charAt(0).toUpperCase() + title.slice(1)}</h1>
+          <p className="muted">Gastos por dia, contas recorrentes a vencer e entradas previstas.</p>
         </div>
         <MonthPicker months={months} value={month} onChange={(m) => { setMonth(m); setSelected(null); }} />
       </div>
 
-      <section className="grid grid-kpi">
-        <div className="card">
-          <div className="kpi-label">Despesas realizadas</div>
-          <div className="kpi-value neg">{formatBRL(data.totalExpenses)}</div>
-        </div>
-        <div className="card">
-          <div className="kpi-label">Saídas recorrentes previstas</div>
-          <div className="kpi-value">{formatBRL(data.predictedOut)}</div>
-          <div className="kpi-sub">{data.predicted.filter((p) => p.rec.averageAmount < 0).length} conta(s) a vencer</div>
-        </div>
-        <div className="card">
-          <div className="kpi-label">Entradas previstas</div>
-          <div className="kpi-value pos">{formatBRL(data.predictedIn)}</div>
-        </div>
+      <section className="grid g3k" aria-label="Resumo do mês">
+        <Kpi label="Despesas realizadas" value={formatBRLCompact(data.totalExpenses)} title={formatBRL(data.totalExpenses)} />
+        <Kpi
+          label="Contas a vencer"
+          value={formatBRLCompact(data.predictedOut)}
+          title={formatBRL(data.predictedOut)}
+          delta={<span className="sub">{outCount} conta(s) recorrente(s)</span>}
+        />
+        <Kpi label="Entradas previstas" value={formatBRLCompact(data.predictedIn)} title={formatBRL(data.predictedIn)} valueClass={data.predictedIn > 0 ? "pos" : ""} />
       </section>
 
-      <div className="card">
-        <div className="legend" style={{ marginBottom: 10 }}>
-          <span><i className="dot" style={{ background: "var(--color-expense)" }} /> barra = volume de gastos do dia</span>
-          <span><span className="cal-tag">previsto</span> conta recorrente ainda não lançada</span>
+      <div className="grid g3 mt">
+        <div className="card">
+          <div className="cal" role="grid" aria-label={`Calendário de ${title}`}>
+            {WEEKDAYS.map((w) => (
+              <div key={w} className="wd" role="columnheader">{w}</div>
+            ))}
+            {cells.map((date, i) => {
+              if (!date) return <div key={`e${i}`} className="empty" aria-hidden />;
+              const d = data.daily.get(date);
+              const preds = data.predicted.filter((p) => p.date === date);
+              const predOut = -preds.filter((p) => p.rec.averageAmount < 0).reduce((s, p) => s + p.rec.averageAmount, 0);
+              const ratio = d?.expenses ? d.expenses / data.maxExpense : 0;
+              const heat = ratio > 0.66 ? "heat3" : ratio > 0.33 ? "heat2" : ratio > 0 ? "heat1" : "";
+              const label = [
+                formatDate(date),
+                d?.expenses ? `gastos ${formatBRL(d.expenses)}` : null,
+                d?.income ? `entradas ${formatBRL(d.income)}` : null,
+                preds.length ? `${preds.length} previsto(s)` : null,
+              ].filter(Boolean).join(", ");
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  className={`day ${heat} ${date === today ? "today" : ""}`}
+                  aria-pressed={selected === date}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => setSelected(selected === date ? null : date)}
+                >
+                  <span className="d">{Number(date.slice(8))}</span>
+                  {d && d.expenses > 0 && <span className="v">{formatCompactNumber(d.expenses)}</span>}
+                  {d && d.income > 0 && <span className="v pos">+{formatCompactNumber(d.income)}</span>}
+                  {predOut > 0 && !(d && d.expenses > 0) && <span className="v prev">{formatCompactNumber(predOut)}</span>}
+                  <span className="marks" aria-hidden>
+                    {predOut > 0 && <i style={{ background: "var(--cor-atencao)" }} />}
+                    {((d && d.income > 0) || preds.some((p) => p.rec.averageAmount > 0)) && <i style={{ background: "var(--cor-positivo)" }} />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="legend-inline" style={{ marginTop: 12 }}>
+            <span className="sub"><span className="dot" style={{ background: "var(--cor-atencao)" }} /> Conta a vencer</span>
+            <span className="sub"><span className="dot" style={{ background: "var(--cor-positivo)" }} /> Entrada</span>
+            <span className="sub">Fundo mais escuro = mais gasto no dia</span>
+          </div>
         </div>
-        <div className="calendar" role="grid" aria-label={`Calendário de ${formatMonth(month)}`}>
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="cal-head" role="columnheader">{w}</div>
-          ))}
-          {cells.map((date, i) => {
-            if (!date) return <div key={`e${i}`} className="cal-day" data-empty="true" aria-hidden />;
-            const d = data.daily.get(date);
-            const preds = data.predicted.filter((p) => p.date === date);
-            const label = [
-              formatDate(date),
-              d?.expenses ? `gastos ${formatBRL(d.expenses)}` : null,
-              d?.income ? `entradas ${formatBRL(d.income)}` : null,
-              preds.length ? `${preds.length} previsto(s)` : null,
-            ].filter(Boolean).join(", ");
-            return (
-              <button
-                key={date}
-                type="button"
-                className="cal-day"
-                aria-pressed={selected === date}
-                aria-label={label}
-                title={label}
-                onClick={() => setSelected(selected === date ? null : date)}
-              >
-                <span className="cal-num">{Number(date.slice(8))}</span>
-                {d && d.expenses > 0 && <span className="num neg">{formatBRLCompact(d.expenses)}</span>}
-                {d && d.income > 0 && <span className="num pos">+{formatBRLCompact(d.income)}</span>}
-                {preds.slice(0, 2).map((p) => (
-                  <span key={p.rec.merchantKey} className="cal-tag">{p.rec.merchant}</span>
-                ))}
-                {d && d.expenses > 0 && (
-                  <span className="cal-heat" style={{ width: `${Math.max(8, (d.expenses / data.maxExpense) * 100)}%` }} aria-hidden />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
-      <div className="card">
-        <h2>{selected ? `Lançamentos de ${formatDate(selected)}` : "Contas previstas no mês"}</h2>
-        {selected ? (
-          dayTx.length + dayPred.length === 0 ? (
-            <p className="muted">Nada neste dia.</p>
-          ) : (
-            <div className="table-wrap">
-              <table>
-                <tbody>
+        <div className="stack">
+          {selected && (
+            <div className="card">
+              <div className="card-h">
+                <h2>{formatDayHeader(selected)}</h2>
+                <span className="num" style={{ fontWeight: 600 }}>{formatBRLCompact(dayTotal)}</span>
+              </div>
+              {dayTx.length + dayPred.length === 0 ? (
+                <p className="muted" style={{ margin: 0 }}>Nenhum lançamento neste dia.</p>
+              ) : (
+                <>
                   {dayTx.map((t) => (
-                    <tr key={t.id}>
-                      <td><strong>{t.merchant}</strong><div className="kpi-sub">{categoryLabel(t.categoryId)}</div></td>
-                      <td className={`right num ${isNeutral(t.categoryId) ? "muted" : t.amount < 0 ? "neg" : "pos"}`}>{formatBRL(t.amount)}</td>
-                    </tr>
+                    <TxRow
+                      key={t.id}
+                      categoryId={t.categoryId}
+                      title={t.merchant}
+                      meta={<CategoryChip categoryId={t.categoryId} />}
+                      value={formatSignedBRL(t.amount)}
+                      valueClass={isNeutral(t.categoryId) ? "neutral" : t.amount > 0 ? "pos" : ""}
+                    />
                   ))}
                   {dayPred.map((p) => (
-                    <tr key={p.rec.merchantKey}>
-                      <td><strong>{p.rec.merchant}</strong> <span className="badge">previsto</span><div className="kpi-sub">{categoryLabel(p.rec.categoryId)}</div></td>
-                      <td className="right num muted">{formatBRL(p.rec.averageAmount)}</td>
-                    </tr>
+                    <TxRow
+                      key={p.rec.merchantKey}
+                      categoryId={p.rec.categoryId}
+                      title={p.rec.merchant}
+                      meta={<><CategoryChip categoryId={p.rec.categoryId} /><span className="pill at sm">previsto</span></>}
+                      value={formatSignedBRL(p.rec.averageAmount)}
+                      valueClass="neutral"
+                    />
                   ))}
-                </tbody>
-              </table>
+                </>
+              )}
             </div>
-          )
-        ) : data.predicted.length === 0 ? (
-          <p className="muted">Nenhuma conta recorrente pendente neste mês.</p>
-        ) : (
-          <div className="table-wrap">
-            <table>
-              <thead><tr><th>Vencimento</th><th>Estabelecimento</th><th className="right">Valor médio</th></tr></thead>
-              <tbody>
-                {[...data.predicted].sort((a, b) => a.date.localeCompare(b.date)).map((p) => (
-                  <tr key={p.rec.merchantKey}>
-                    <td className="num">{formatDate(p.date)}</td>
-                    <td>{p.rec.merchant}<div className="kpi-sub">{categoryLabel(p.rec.categoryId)}</div></td>
-                    <td className={`right num ${p.rec.averageAmount < 0 ? "neg" : "pos"}`}>{formatBRL(p.rec.averageAmount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          )}
+
+          <div className="card">
+            <div className="card-h">
+              <h2>Previstos no mês</h2>
+              <span className="sub">valor médio</span>
+            </div>
+            {data.predicted.length === 0 ? (
+              <p className="muted" style={{ margin: 0 }}>Nenhuma conta recorrente pendente neste mês.</p>
+            ) : (
+              data.predicted.map((p) => (
+                <TxRow
+                  key={p.rec.merchantKey}
+                  categoryId={p.rec.categoryId}
+                  title={p.rec.merchant}
+                  meta={<><span>vence {formatDateShort(p.date)}</span><span>· {p.rec.isSubscription ? "assinatura" : p.rec.averageAmount > 0 ? "entrada" : "conta fixa"}</span></>}
+                  value={formatSignedBRL(p.rec.averageAmount)}
+                  valueClass={p.rec.averageAmount > 0 ? "pos" : ""}
+                />
+              ))
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

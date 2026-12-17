@@ -1,6 +1,7 @@
-import type { Account, Settings, Transaction, UserRule } from "@/lib/domain/types";
+import type { Account, Goal, Settings, Transaction, UserRule } from "@/lib/domain/types";
 import type {
   AccountRepository,
+  GoalRepository,
   Repositories,
   SettingsRepository,
   TransactionFilter,
@@ -177,11 +178,40 @@ export class KvSettingsRepository implements SettingsRepository {
   }
 }
 
+export class KvGoalRepository implements GoalRepository {
+  private col: JsonCollection<Goal>;
+  constructor(store: KeyValueStore) {
+    this.col = new JsonCollection(store, "goals");
+  }
+  async list() {
+    return this.col.read().sort((a, b) => (a.prazo ?? "9999").localeCompare(b.prazo ?? "9999") || a.criadoEm.localeCompare(b.criadoEm));
+  }
+  async get(id: string) {
+    return this.col.read().find((g) => g.id === id);
+  }
+  async upsert(goal: Goal) {
+    if (!(goal.valorAlvo > 0)) throw new Error("O valor alvo da meta deve ser maior que zero.");
+    const all = this.col.read();
+    const i = all.findIndex((g) => g.id === goal.id);
+    if (i >= 0) all[i] = goal;
+    else all.push(goal);
+    this.col.write(all);
+    return goal;
+  }
+  async remove(id: string) {
+    this.col.write(this.col.read().filter((g) => g.id !== id));
+  }
+  async clear() {
+    this.col.clear();
+  }
+}
+
 export function createKvRepositories(store: KeyValueStore): Repositories {
   return {
     transactions: new KvTransactionRepository(store),
     accounts: new KvAccountRepository(store),
     rules: new KvUserRuleRepository(store),
     settings: new KvSettingsRepository(store),
+    goals: new KvGoalRepository(store),
   };
 }

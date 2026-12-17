@@ -4,7 +4,7 @@ import { useState } from "react";
 import { loadSampleData } from "@/lib/services/finance";
 import { notifyDataChanged } from "./useFinanceData";
 
-export function SampleDataButton({ className = "btn" }: { className?: string }) {
+export function SampleDataButton({ className = "btn btn-s" }: { className?: string }) {
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
   const run = async () => {
@@ -22,12 +22,12 @@ export function SampleDataButton({ className = "btn" }: { className?: string }) 
     }
   };
   return (
-    <span className="row">
+    <span className="row-wrap">
       <button type="button" className={className} onClick={run} disabled={state === "loading"}>
         {state === "loading" ? "Carregando…" : "Carregar dados de exemplo"}
       </button>
       {msg && (
-        <span className={`small ${state === "error" ? "alert-error" : "muted"}`} role="status">
+        <span className={`small ${state === "error" ? "neg" : "muted"}`} role="status">
           {msg}
         </span>
       )}

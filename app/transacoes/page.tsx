@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { categoryLabel, getSubcategoria, isNeutral } from "@/lib/categorization/taxonomy";
+import { Fragment, useMemo, useState } from "react";
+import { getSubcategoria, isNeutral } from "@/lib/categorization/taxonomy";
 import { correctCategory } from "@/lib/services/finance";
-import { formatBRL, formatDate } from "@/lib/format/brl";
+import { formatBRL, formatDayHeader, formatSignedBRL } from "@/lib/format/brl";
 import { stripAccents } from "@/lib/categorization/normalize";
 import { CategorySelect } from "@/components/CategorySelect";
 import { MonthPicker } from "@/components/MonthPicker";
+import { Icon } from "@/components/Icons";
+import { CategoryChip, TxRow } from "@/components/ui";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
 
 const PAGE = 100;
@@ -47,22 +49,36 @@ export default function TransactionsPage() {
     return { inflow, outflow };
   }, [filtered]);
 
+  // agrupa por dia (lista já vem ordenada por data desc)
+  const days = useMemo(() => {
+    const out: { date: string; items: typeof filtered; net: number }[] = [];
+    for (const t of filtered.slice(0, limit)) {
+      let g = out[out.length - 1];
+      if (!g || g.date !== t.date) out.push((g = { date: t.date, items: [], net: 0 }));
+      g.items.push(t);
+      if (!isNeutral(t.categoryId)) g.net += t.amount;
+    }
+    return out;
+  }, [filtered, limit]);
+
   if (loading) return <p className="muted">Carregando…</p>;
 
   return (
-    <div className="stack">
-      <div className="page-header">
+    <div>
+      <div className="head">
         <div>
-          <h1>Transações</h1>
+          <div className="eyebrow">Transações</div>
+          <h1>Extrato categorizado</h1>
           <p className="muted">
-            {filtered.length} lançamento(s) · entradas <span className="pos num">{formatBRL(totals.inflow)}</span> · saídas{" "}
-            <span className="neg num">{formatBRL(totals.outflow)}</span> <span className="small">(sem transferências/fatura)</span>
+            <span className="num">{filtered.length}</span> lançamento(s) · entradas <span className="pos num">{formatBRL(totals.inflow)}</span> ·
+            saídas <span className="num">{formatBRL(-totals.outflow)}</span>{" "}
+            <span className="sub">(sem transferências e fatura)</span>
           </p>
         </div>
         {!allMonths && <MonthPicker months={months} value={month} onChange={setMonth} />}
       </div>
 
-      <div className="card row" style={{ gap: 12, alignItems: "end" }}>
+      <div className="card form-grid" style={{ marginBottom: 16 }}>
         <label className="field">
           Buscar
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: ifood, netflix" />
@@ -94,58 +110,63 @@ export default function TransactionsPage() {
         </label>
       </div>
 
-      <div className="card table-wrap">
+      <div className="card">
         {filtered.length === 0 ? (
           <p className="muted empty">Nenhum lançamento encontrado com esses filtros.</p>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Descrição</th>
-                <th>Categoria</th>
-                <th>Conta</th>
-                <th className="right">Valor</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.slice(0, limit).map((t) => {
+          days.map((g) => (
+            <Fragment key={g.date}>
+              <div className="tx-day">
+                <span>{formatDayHeader(g.date)}{allMonths ? ` de ${g.date.slice(0, 4)}` : ""}</span>
+                <span className="num">{formatSignedBRL(g.net)}</span>
+              </div>
+              {g.items.map((t) => {
                 const sub = getSubcategoria(t.categoryId);
                 return (
-                  <tr key={t.id}>
-                    <td className="num">{formatDate(t.date)}</td>
-                    <td>
-                      <strong>{t.merchant}</strong> {t.recurring && <span className="badge" title="Recorrente">↻</span>}
-                      <div className="kpi-sub">{t.description}</div>
-                    </td>
-                    <td>
-                      {editing === t.id ? (
-                        <CategorySelect
-                          value={t.categoryId}
-                          label={`Categoria de ${t.merchant}`}
-                          onChange={async (id) => {
-                            await correctCategory(t.id, id, false);
-                            setEditing(null);
-                            notifyDataChanged();
-                          }}
-                        />
+                  <TxRow
+                    key={t.id}
+                    categoryId={t.categoryId}
+                    title={t.merchant}
+                    meta={
+                      editing === t.id ? (
+                        <span className="row-wrap" style={{ width: "100%" }}>
+                          <CategorySelect
+                            className="input-sm"
+                            value={t.categoryId}
+                            label={`Categoria de ${t.merchant}`}
+                            onChange={async (id) => {
+                              await correctCategory(t.id, id, false);
+                              setEditing(null);
+                              notifyDataChanged();
+                            }}
+                          />
+                          <button type="button" className="btn btn-g btn-sm" onClick={() => setEditing(null)}>Cancelar</button>
+                        </span>
                       ) : (
-                        <button type="button" className="btn btn-sm" onClick={() => setEditing(t.id)} title="Alterar categoria">
-                          <i className="dot" style={{ background: sub.cor }} /> {categoryLabel(t.categoryId)}
-                        </button>
-                      )}
-                    </td>
-                    <td className="small muted">{accName.get(t.accountId) ?? "—"}</td>
-                    <td className={`right num ${isNeutral(t.categoryId) ? "muted" : t.amount < 0 ? "neg" : "pos"}`}>{formatBRL(t.amount)}</td>
-                  </tr>
+                        <>
+                          <CategoryChip categoryId={t.categoryId} onClick={() => setEditing(t.id)} title={`${sub.categoriaNome} › ${sub.nome}`} />
+                          <span>{accName.get(t.accountId) ?? "—"}</span>
+                          {t.recurring && (
+                            <span title="Recorrente" style={{ display: "inline-flex" }}>
+                              <Icon name="repeat" size={12} />
+                              <span className="sr-only">Recorrente</span>
+                            </span>
+                          )}
+                          <span className="mono" title={t.description}>{t.description}</span>
+                        </>
+                      )
+                    }
+                    value={formatSignedBRL(t.amount)}
+                    valueClass={isNeutral(t.categoryId) ? "neutral" : t.amount > 0 ? "pos" : ""}
+                  />
                 );
               })}
-            </tbody>
-          </table>
+            </Fragment>
+          ))
         )}
         {filtered.length > limit && (
-          <div className="row" style={{ justifyContent: "center", marginTop: 12 }}>
-            <button type="button" className="btn" onClick={() => setLimit((l) => l + PAGE)}>
+          <div className="row-wrap" style={{ justifyContent: "center", marginTop: 12 }}>
+            <button type="button" className="btn btn-s" onClick={() => setLimit((l) => l + PAGE)}>
               Mostrar mais ({filtered.length - limit} restantes)
             </button>
           </div>

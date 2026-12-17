@@ -4,15 +4,15 @@ import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
   title: { default: "No Centavo", template: "%s · No Centavo" },
-  description: "Controle de gastos com upload de extrato, categorização automática e cronograma mensal.",
+  description: "Controle de gastos com upload de extrato, categorização automática e cronograma mensal. Por Thierry Finanças.",
   applicationName: "No Centavo",
   appleWebApp: { capable: true, title: "No Centavo", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0f766e" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1017" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F7F9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1020" },
   ],
   width: "device-width",
   initialScale: 1,

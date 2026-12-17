@@ -82,7 +82,31 @@ export interface Settings {
   holderName?: string;
   /** Saldo de reserva informado manualmente (somado às contas marcadas como reserva). */
   reserveBalance?: number;
+  /** Meta da reserva de emergência, em meses de custo de vida (3, 6 ou 12 conforme o perfil). Padrão: 6. */
+  reserveTargetMonths?: number;
   /** Metas 50/30/20 ajustáveis (percentuais). */
   targets?: { necessidades: number; desejos: number; poupanca: number };
   theme?: "light" | "dark" | "system";
+}
+
+/** Tipo de meta (mesmos valores do check de `meta.tipo` em supabase/schema.sql). */
+export type TipoMeta = "reserva" | "viagem" | "quitacao" | "compra" | "outra";
+
+/**
+ * Meta financeira livre (viagem, entrada do carro, quitar dívida…).
+ * Mapeamento para a tabela `meta` do Supabase: nome → nome, tipo → tipo,
+ * valorAlvo → valor_alvo, valorAtual → valor_atual, prazo → prazo, criadoEm → criado_em.
+ * A reserva de emergência não é uma linha daqui: usa `Settings.reserveBalance` + contas de reserva.
+ */
+export interface Goal {
+  id: string;
+  nome: string;
+  tipo: TipoMeta;
+  /** Valor alvo em R$ (> 0). */
+  valorAlvo: number;
+  /** Valor já guardado em R$. */
+  valorAtual: number;
+  /** Data-limite "AAAA-MM-DD" (opcional). */
+  prazo?: string;
+  criadoEm: string;
 }

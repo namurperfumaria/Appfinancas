@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f766e"/><path d="M128 352h48V240h-48zm104 0h48V176h-48zm104 0h48V272h-48z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="No Centavo — símbolo">
+<style>.s{fill:#1D3A6E;stroke:#1D3A6E}.d{fill:#B8892F}@media (prefers-color-scheme:dark){.s{fill:#F4F6FA;stroke:#F4F6FA}.d{fill:#D9B26A}}</style><title>No Centavo — símbolo</title>
+<path d="M70.68 67.36A27 27 0 1 1 70.68 32.64" class="s" style="fill:none" stroke-width="13.5"/><rect x="46" y="2" width="8" height="12.5" rx="4" class="s" style="stroke:none"/><rect x="46" y="85.5" width="8" height="12.5" rx="4" class="s" style="stroke:none"/><circle cx="50" cy="50" r="9.5" class="d"/>
+</svg>

@@ -9,15 +9,17 @@ export function CategorySelect({
   id,
   includeAll,
   label = "Categoria",
+  className = "input",
 }: {
   value: string;
   onChange: (id: string) => void;
   id?: string;
   includeAll?: boolean;
   label?: string;
+  className?: string;
 }) {
   return (
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+    <select className={className} id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
       {includeAll && <option value="">Todas as categorias</option>}
       {CATEGORIAS.map((c) => (
         <optgroup key={c.id} label={c.nome}>

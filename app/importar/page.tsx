@@ -8,6 +8,8 @@ import { deleteAllData, ensureAccount, exportAllData, importStatement, type Impo
 import { getRepositories } from "@/lib/repositories";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
 import { SampleDataButton } from "@/components/SampleDataButton";
+import { Icon } from "@/components/Icons";
+import { parseMoneyInput } from "@/lib/goals";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
@@ -70,19 +72,19 @@ export default function ImportPage() {
   }
 
   return (
-    <div className="stack">
-      <div className="page-header">
+    <div className="narrow">
+      <div className="head">
         <div>
-          <h1>Importar extrato</h1>
-          <p className="muted">OFX ou CSV de Nubank, Itaú, Inter, Bradesco, BB, Santander, C6 e outros. O arquivo é lido no seu navegador e não é enviado a nenhum servidor.</p>
+          <div className="eyebrow">Importar</div>
+          <h1>Upload de extrato</h1>
+          <p className="muted">OFX ou CSV de Nubank, Itaú, Inter, Bradesco, BB, Santander, C6 e outros. Repetiu um período? As duplicadas são ignoradas.</p>
         </div>
-        <SampleDataButton />
       </div>
 
       <div className="card stack">
-        <div className="row" style={{ alignItems: "end", gap: 12 }}>
+        <div className="form-grid">
           <label className="field">
-            Conta de destino
+            Conta do extrato
             <select value={creating ? "__nova__" : accountId} onChange={(e) => setAccountId(e.target.value)}>
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -115,15 +117,16 @@ export default function ImportPage() {
           )}
         </div>
         {selected?.tipo === "cartao" && !creating && (
-          <p className="small muted">Fatura de cartão: compras positivas no arquivo serão lançadas como saída.</p>
+          <p className="sub">Fatura de cartão: compras positivas no arquivo serão lançadas como saída.</p>
         )}
 
         <div
-          className="dropzone"
+          className="drop"
           data-active={dragging}
           role="button"
           tabIndex={0}
           aria-label="Arraste arquivos OFX ou CSV aqui ou clique para escolher"
+          aria-busy={busy}
           onClick={() => inputRef.current?.click()}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
           onDragOver={(e) => {
@@ -137,8 +140,10 @@ export default function ImportPage() {
             void handleFiles(e.dataTransfer.files);
           }}
         >
-          <p><strong>{busy ? "Processando…" : "Arraste o extrato aqui"}</strong></p>
-          <p className="muted small">ou clique para escolher · .ofx, .csv (PDF em breve)</p>
+          <Icon name="up" />
+          <strong>{busy ? "Processando…" : "Arraste o extrato aqui"}</strong>
+          <span className="sub">OFX ou CSV · até 10 MB (PDF em breve)</span>
+          <span className="btn btn-s btn-sm" style={{ marginTop: 6 }}>Escolher arquivo</span>
           <input
             ref={inputRef}
             type="file"
@@ -156,25 +161,44 @@ export default function ImportPage() {
           <div className="stack" role="status" aria-live="polite">
             {results.map((r, i) =>
               r.ok ? (
-                <div key={i} className="alert">
-                  <strong>{r.fileName}</strong> ({r.format.toUpperCase()}{r.profile ? ` · ${r.profile}` : ""}): {r.added} novos,{" "}
-                  {r.duplicates} duplicados ignorados, {r.uncategorized} a classificar.
-                  {r.warnings.length > 0 && <div className="small muted">{r.warnings.slice(0, 3).join(" ")}</div>}
-                  {r.uncategorized > 0 && (
-                    <div><Link href="/revisao">Revisar categorias →</Link></div>
-                  )}
+                <div key={i} className="alert ok">
+                  <Icon name="check" />
+                  <div>
+                    <strong>{r.fileName}</strong> <span className="sub">{r.format.toUpperCase()}{r.profile ? ` · ${r.profile}` : ""}</span>
+                    <p>
+                      <span className="num">{r.added}</span> novos · <span className="num">{r.duplicates}</span> duplicados ignorados ·{" "}
+                      <span className="num">{r.uncategorized}</span> a classificar
+                    </p>
+                    {r.warnings.length > 0 && <p className="sub">{r.warnings.slice(0, 3).join(" ")}</p>}
+                  </div>
+                  {r.uncategorized > 0 && <Link href="/revisao" className="btn btn-p btn-sm">Revisar {r.uncategorized}</Link>}
                 </div>
               ) : (
-                <div key={i} className="alert alert-error">
-                  <strong>{r.fileName}</strong>: {r.error}
+                <div key={i} className="alert cr">
+                  <Icon name="alert" />
+                  <div>
+                    <strong>{r.fileName}</strong>
+                    <p>{r.error}</p>
+                  </div>
                 </div>
               ),
             )}
           </div>
         )}
+
+        <div className="alert">
+          <Icon name="shield" />
+          <div>
+            <strong>Sem senha bancária</strong>
+            <p>O arquivo é lido no seu navegador e não é enviado a nenhum servidor. Só as transações ficam salvas neste dispositivo.</p>
+          </div>
+        </div>
+        <div><SampleDataButton className="btn btn-g" /></div>
       </div>
 
-      <SettingsCard holderName={settings.holderName ?? ""} reserveBalance={settings.reserveBalance ?? 0} />
+      <div className="mt">
+        <SettingsCard holderName={settings.holderName ?? ""} reserveBalance={settings.reserveBalance ?? 0} />
+      </div>
     </div>
   );
 }
@@ -187,8 +211,7 @@ function SettingsCard({ holderName, reserveBalance }: { holderName: string; rese
   useEffect(() => setReserve(String(reserveBalance || "")), [reserveBalance]);
 
   const save = async () => {
-    const raw = reserve.trim();
-    const value = Number(raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : raw);
+    const value = parseMoneyInput(reserve);
     await getRepositories().settings.update({ holderName: name.trim() || undefined, reserveBalance: Number.isFinite(value) ? value : 0 });
     setSaved(true);
     notifyDataChanged();
@@ -207,15 +230,18 @@ function SettingsCard({ holderName, reserveBalance }: { holderName: string; rese
   };
 
   const wipe = async () => {
-    if (!window.confirm("Excluir todos os lançamentos, contas, regras e configurações deste navegador? Esta ação não pode ser desfeita.")) return;
+    if (!window.confirm("Excluir todos os lançamentos, contas, regras, metas e configurações deste navegador? Esta ação não pode ser desfeita.")) return;
     await deleteAllData();
     notifyDataChanged();
   };
 
   return (
     <div className="card stack" id="configuracoes">
-      <h2>Seus dados</h2>
-      <div className="row" style={{ alignItems: "end", gap: 12 }}>
+      <div>
+        <h2>Seus dados e configurações</h2>
+        <p className="sub" style={{ marginTop: 2 }}>MVP: os dados ficam só neste navegador (localStorage). Limpar o navegador apaga tudo.</p>
+      </div>
+      <div className="form-grid">
         <label className="field">
           Nome do titular (detecta PIX para você mesmo)
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome como aparece no PIX" />
@@ -224,14 +250,19 @@ function SettingsCard({ holderName, reserveBalance }: { holderName: string; rese
           Saldo da reserva de emergência (R$)
           <input inputMode="decimal" value={reserve} onChange={(e) => setReserve(e.target.value)} placeholder="0,00" />
         </label>
-        <button type="button" className="btn btn-primary" onClick={save}>Salvar</button>
-        {saved && <span className="small muted" role="status">Salvo.</span>}
+        <div className="row-wrap">
+          <button type="button" className="btn btn-p" onClick={save}>Salvar</button>
+          {saved && <span className="small muted" role="status">Salvo.</span>}
+        </div>
       </div>
-      <div className="row">
-        <button type="button" className="btn" onClick={exportJson}>Exportar meus dados (JSON)</button>
-        <button type="button" className="btn btn-danger" onClick={wipe}>Excluir todos os dados</button>
+      <div className="row-wrap">
+        <button type="button" className="btn btn-s" onClick={exportJson}><Icon name="download" />Exportar meus dados (JSON)</button>
+        <button type="button" className="btn btn-s btn-danger" onClick={wipe}><Icon name="trash" />Excluir todos os dados</button>
       </div>
-      <p className="small muted">MVP: os dados ficam só neste navegador (localStorage). Limpar o navegador apaga tudo.</p>
+      <p className="sub">
+        Metas e reserva em <Link href="/metas">Metas</Link> · <Link href="/termos">Termos de uso</Link> ·{" "}
+        <Link href="/privacidade">Política de privacidade</Link>
+      </p>
     </div>
   );
 }

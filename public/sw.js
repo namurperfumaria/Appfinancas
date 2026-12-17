@@ -1,7 +1,7 @@
 // Service worker mínimo (PWA): cache do app shell para abrir offline.
 // Os dados financeiros ficam no localStorage, nunca neste cache.
-const CACHE = "appfinancas-v1";
-const SHELL = ["/", "/importar", "/revisao", "/transacoes", "/cronograma", "/icons/icon.svg"];
+const CACHE = "appfinancas-v2";
+const SHELL = ["/", "/importar", "/revisao", "/transacoes", "/cronograma", "/metas", "/icons/icon.svg", "/brand/logo-horizontal.svg", "/brand/logo-horizontal-escuro.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

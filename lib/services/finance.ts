@@ -104,18 +104,19 @@ export async function loadSampleData(repos: Repositories = getRepositories()): P
 
 /** Exclui todos os dados locais (direito de exclusão — LGPD art. 18). */
 export async function deleteAllData(repos: Repositories = getRepositories()): Promise<void> {
-  await Promise.all([repos.transactions.clear(), repos.accounts.clear(), repos.rules.clear(), repos.settings.clear()]);
+  await Promise.all([repos.transactions.clear(), repos.accounts.clear(), repos.rules.clear(), repos.settings.clear(), repos.goals.clear()]);
 }
 
 /** Exporta todos os dados locais em JSON (portabilidade — LGPD art. 18). */
 export async function exportAllData(repos: Repositories = getRepositories()) {
-  const [transactions, accounts, rules, settings] = await Promise.all([
+  const [transactions, accounts, rules, settings, goals] = await Promise.all([
     repos.transactions.list(),
     repos.accounts.list(),
     repos.rules.list(),
     repos.settings.get(),
+    repos.goals.list(),
   ]);
-  return { exportedAt: new Date().toISOString(), accounts, transactions, rules, settings };
+  return { exportedAt: new Date().toISOString(), accounts, transactions, rules, settings, goals };
 }
 
 export type { Transaction };

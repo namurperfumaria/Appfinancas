@@ -1,4 +1,4 @@
-import type { Account, Settings, Transaction, UserRule } from "@/lib/domain/types";
+import type { Account, Goal, Settings, Transaction, UserRule } from "@/lib/domain/types";
 
 /**
  * Interfaces de persistência. O MVP usa o navegador (localStorage); a migração para
@@ -48,9 +48,19 @@ export interface SettingsRepository {
   clear(): Promise<void>;
 }
 
+export interface GoalRepository {
+  list(): Promise<Goal[]>;
+  get(id: string): Promise<Goal | undefined>;
+  /** Insere ou substitui pelo id. */
+  upsert(goal: Goal): Promise<Goal>;
+  remove(id: string): Promise<void>;
+  clear(): Promise<void>;
+}
+
 export interface Repositories {
   transactions: TransactionRepository;
   accounts: AccountRepository;
   rules: UserRuleRepository;
   settings: SettingsRepository;
+  goals: GoalRepository;
 }

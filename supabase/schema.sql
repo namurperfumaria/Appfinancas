@@ -33,6 +33,7 @@ create table if not exists public.usuario (
   meta_necessidades numeric(5,4) not null default 0.50,
   meta_desejos numeric(5,4) not null default 0.30,
   meta_poupanca numeric(5,4) not null default 0.20,
+  meta_reserva_meses smallint not null default 6 check (meta_reserva_meses between 1 and 24), -- Settings.reserveTargetMonths
   consentimento_termos_em timestamptz,         -- LGPD: execução de contrato
   consentimento_consultor_em timestamptz,      -- LGPD: consentimento específico
   consentimento_marketing_em timestamptz,

@@ -5,13 +5,15 @@ import { useMemo } from "react";
 import { useFinanceData } from "@/components/useFinanceData";
 import { MonthPicker } from "@/components/MonthPicker";
 import { SampleDataButton } from "@/components/SampleDataButton";
-import { CategoryBars, IncomeExpenseChart, Rule503020View } from "@/components/charts";
+import { CategoryDonut, IncomeExpenseChart, Rule503020View } from "@/components/charts";
+import { MonthClosedSeal } from "@/components/Brand";
+import { Icon } from "@/components/Icons";
+import { Bar, CategoryChip, Kpi, TxRow, isUnclassified } from "@/components/ui";
 import { detectRecurrences } from "@/lib/categorization/recurrence";
-import { categoryLabel } from "@/lib/categorization/taxonomy";
+import { isNeutral } from "@/lib/categorization/taxonomy";
 import {
   DEFAULT_TARGETS,
   costOfLiving,
-  emergencyReserveMonths,
   monthlyCashFlow,
   projectMonth,
   rule503020,
@@ -20,14 +22,34 @@ import {
   spendingByCategory,
   summarizeMonth,
 } from "@/lib/metrics";
-import { formatBRL, formatBRLCompact, formatDate, formatMonth, formatPercent } from "@/lib/format/brl";
+import { emergencyReservePlan } from "@/lib/goals";
+import {
+  formatBRL,
+  formatBRLCompact,
+  formatDateShort,
+  formatDelta,
+  formatMonth,
+  formatMonthShort,
+  formatPercent,
+  formatSignedBRL,
+} from "@/lib/format/brl";
 
-const BAND_LABEL = { negativa: "Negativa", atencao: "Atenção", bom: "Bom", otimo: "Ótimo" } as const;
-const BAND_CLASS = { negativa: "badge-critical", atencao: "badge-warning", bom: "badge-good", otimo: "badge-good" } as const;
+const BAND = {
+  negativa: { cls: "cr", label: "Negativa" },
+  atencao: { cls: "at", label: "Atenção" },
+  bom: { cls: "ok", label: "Boa" },
+  otimo: { cls: "ok", label: "Ótima" },
+} as const;
 
 function todayIso() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function prevMonthOf(month: string) {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 2, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 export default function DashboardPage() {
@@ -35,25 +57,32 @@ export default function DashboardPage() {
 
   const m = useMemo(() => {
     const summary = summarizeMonth(transactions, month);
+    const prevMonth = prevMonthOf(month);
+    const prev = months.includes(prevMonth) ? summarizeMonth(transactions, prevMonth) : null;
     const rate = savingsRate(summary);
     const recurrences = detectRecurrences(transactions);
     const last6 = months.filter((x) => x <= month).slice(-6);
     const reserve = (settings.reserveBalance ?? 0) + accounts.filter((a) => a.ehReserva).reduce((s, a) => s + (a.saldo ?? 0), 0);
     const cv = costOfLiving(transactions, month, 6);
+    const monthTx = transactions.filter((t) => t.date.startsWith(month));
+    const byCategory = spendingByCategory(transactions, month);
     return {
       summary,
+      prev,
+      prevMonth,
       rate,
       band: savingsBand(rate),
       flow: monthlyCashFlow(transactions, last6),
-      byCategory: spendingByCategory(transactions, month),
+      byCategory,
+      categoryTotal: byCategory.reduce((s, c) => s + c.total, 0),
       rule: rule503020(transactions, month, settings.targets ?? DEFAULT_TARGETS),
       projection: projectMonth(transactions, month, todayIso(), recurrences),
       subscriptions: recurrences.filter((r) => r.isSubscription),
       fixed: recurrences.filter((r) => !r.isSubscription && r.averageAmount < 0),
-      reserve,
-      cv,
-      reserveMonths: emergencyReserveMonths(reserve, cv),
-      pendingReview: transactions.filter((t) => t.categorySource === "fallback").length,
+      reserve: emergencyReservePlan(reserve, cv, settings.reserveTargetMonths),
+      monthCount: monthTx.length,
+      pendingMonth: monthTx.filter((t) => t.categorySource === "fallback" || isUnclassified(t.categoryId)).length,
+      recent: monthTx.slice(0, 7),
     };
   }, [transactions, accounts, settings, months, month]);
 
@@ -61,134 +90,252 @@ export default function DashboardPage() {
 
   if (!transactions.length) {
     return (
-      <div className="card empty stack" style={{ alignItems: "center" }}>
+      <div className="card empty stack">
         <h1>Bem-vindo ao No Centavo</h1>
         <p className="muted">Importe um extrato OFX ou CSV do seu banco para ver para onde vai o seu dinheiro.</p>
-        <div className="row" style={{ justifyContent: "center" }}>
-          <Link href="/importar" className="btn btn-primary">Importar extrato</Link>
+        <div className="row-wrap">
+          <Link href="/importar" className="btn btn-p"><Icon name="up" />Importar extrato</Link>
           <SampleDataButton />
         </div>
-        <p className="small muted">Seus dados ficam apenas neste navegador.</p>
+        <p className="sub">Seus dados ficam apenas neste navegador.</p>
       </div>
     );
   }
 
-  const subsMonthly = -m.subscriptions.reduce((s, r) => s + r.averageAmount, 0);
   const s = m.summary;
+  const subsMonthly = -m.subscriptions.reduce((acc, r) => acc + r.averageAmount, 0);
+  const incomeDelta = m.prev && m.prev.income > 0 ? s.income / m.prev.income - 1 : null;
+  const expenseDelta = m.prev && m.prev.expenses > 0 ? s.expenses / m.prev.expenses - 1 : null;
+  const closed = m.monthCount > 0 && m.pendingMonth === 0;
+  const p = m.projection;
+  const r = m.reserve;
 
   return (
-    <div className="stack">
-      <div className="page-header">
+    <div>
+      <div className="head">
         <div>
-          <h1>Painel</h1>
-          <p className="muted">Resumo de {formatMonth(month)}</p>
+          <div className="eyebrow">Resumo de {formatMonth(month)}</div>
+          <div className="title-row" style={{ marginTop: 4 }}>
+            <h1>Painel</h1>
+            {closed && <MonthClosedSeal />}
+          </div>
         </div>
-        <MonthPicker months={months} value={month} onChange={setMonth} />
+        <div className="head-actions">
+          <MonthPicker months={months} value={month} onChange={setMonth} />
+          <Link href="/importar" className="btn btn-p btn-sm"><Icon name="up" />Importar</Link>
+        </div>
       </div>
 
-      {m.pendingReview > 0 && (
-        <div className="alert row" style={{ justifyContent: "space-between" }}>
-          <span>{m.pendingReview} lançamento(s) aguardando categoria.</span>
-          <Link href="/revisao" className="btn btn-sm">Revisar agora</Link>
+      {m.pendingMonth > 0 && (
+        <div className="alert at" style={{ marginBottom: 16 }}>
+          <Icon name="alert" />
+          <div>
+            <strong>{m.pendingMonth} lançamento{m.pendingMonth > 1 ? "s" : ""} a classificar em {formatMonth(month)}</strong>
+            <p>Confirme as categorias para fechar o mês e deixar o painel preciso.</p>
+          </div>
+          <Link href="/revisao" className="btn btn-s btn-sm">Revisar agora</Link>
         </div>
       )}
 
-      <section className="grid grid-kpi" aria-label="Indicadores do mês">
-        <div className="card">
-          <div className="kpi-label">Receitas</div>
-          <div className="kpi-value pos">{formatBRL(s.income)}</div>
-        </div>
-        <div className="card">
-          <div className="kpi-label">Despesas</div>
-          <div className="kpi-value neg">{formatBRL(s.expenses)}</div>
-          <div className="kpi-sub">Sem fatura, transferências e aportes</div>
-        </div>
-        <div className="card">
-          <div className="kpi-label">Taxa de poupança</div>
-          <div className="kpi-value">{formatPercent(m.rate)}</div>
-          {m.band && <span className={`badge ${BAND_CLASS[m.band]}`}>{BAND_LABEL[m.band]}</span>}
-        </div>
-        <div className="card">
-          <div className="kpi-label">Sobra para investir</div>
-          <div className={`kpi-value ${s.available < 0 ? "neg" : ""}`}>{formatBRL(s.available)}</div>
-          <div className="kpi-sub">Aportes no mês: {formatBRL(s.investments)}</div>
-        </div>
-        <div className="card">
-          <div className="kpi-label">Projeção de despesas do mês</div>
-          <div className="kpi-value">{formatBRLCompact(m.projection.projected)}</div>
-          <div className="kpi-sub">
-            {m.projection.daysRemaining > 0
-              ? `${formatBRL(m.projection.pendingRecurring)} em recorrentes a vencer · ${m.projection.daysRemaining} dias restantes`
-              : "Mês encerrado"}
-          </div>
-        </div>
-        <div className="card">
-          <div className="kpi-label">Reserva de emergência</div>
-          <div className="kpi-value">{m.reserveMonths === null ? "—" : `${m.reserveMonths.toLocaleString("pt-BR")} meses`}</div>
-          <div className="kpi-sub">
-            {formatBRL(m.reserve)} ÷ custo de vida {formatBRL(m.cv)} ·{" "}
-            <Link href="/importar#configuracoes">ajustar</Link>
-          </div>
-        </div>
+      <section className="grid g4" aria-label="Indicadores do mês">
+        <Kpi
+          hero
+          label="Saldo do mês"
+          value={formatBRLCompact(s.cashFlow)}
+          title={formatBRL(s.cashFlow)}
+          delta={<span className="sub">Receitas − despesas</span>}
+        />
+        <Kpi
+          label="Receitas"
+          value={formatBRLCompact(s.income)}
+          title={formatBRL(s.income)}
+          delta={
+            incomeDelta !== null ? (
+              <>
+                <span className={incomeDelta >= 0 ? "pos" : "neg"}>{formatDelta(incomeDelta)}</span>
+                <span className="sub">vs. {formatMonthShort(m.prevMonth).slice(0, 3)}</span>
+              </>
+            ) : (
+              <span className="sub">Sem mês anterior</span>
+            )
+          }
+        />
+        <Kpi
+          label="Despesas"
+          value={formatBRLCompact(s.expenses)}
+          title={formatBRL(s.expenses)}
+          delta={
+            <>
+              {expenseDelta !== null && <span className="muted">{formatDelta(expenseDelta)}</span>}
+              <span className="sub">{p.daysRemaining > 0 ? `Projeção: ${formatBRLCompact(p.projected)}` : "Sem fatura, transferências e aportes"}</span>
+            </>
+          }
+        />
+        <Kpi
+          label="Taxa de poupança"
+          value={formatPercent(m.rate)}
+          valueClass={m.rate !== null && m.rate < 0 ? "neg" : ""}
+          delta={
+            <>
+              {m.band && <span className={`pill sm ${BAND[m.band].cls}`}>{BAND[m.band].label}</span>}
+              <span className="sub">meta ≥ 20%</span>
+            </>
+          }
+        />
       </section>
 
-      <section className="grid grid-2">
-        <div className="card">
-          <h2>Receitas x despesas</h2>
-          <IncomeExpenseChart data={m.flow} />
-        </div>
-        <div className="card">
-          <h2>Gastos por categoria</h2>
-          <CategoryBars data={m.byCategory} />
-        </div>
-      </section>
+      <div className="grid g3 mt">
+        <div className="stack">
+          <div className="card">
+            <div className="card-h">
+              <h2>{p.daysRemaining > 0 ? "Projeção do mês" : "Fechamento do mês"}</h2>
+              <span className="sub">{p.daysRemaining > 0 ? `${p.daysRemaining} dias restantes` : "mês encerrado"}</span>
+            </div>
+            <div className="grid g2" style={{ gap: 12 }}>
+              <div>
+                <div className="sub">Despesas previstas no fim do mês</div>
+                <div className="stat">{formatBRLCompact(p.projected)}</div>
+              </div>
+              <div>
+                <div className="sub">Sobra para investir</div>
+                <div className={`stat ${s.available < 0 ? "neg" : ""}`}>{formatBRLCompact(s.available)}</div>
+                <div className="sub">Aportes no mês: {formatBRLCompact(s.investments)}</div>
+              </div>
+            </div>
+            <div style={{ marginTop: 14 }}>
+              <Bar value={p.projected > 0 ? p.realized / p.projected : 0} label="Realizado sobre o projetado" />
+            </div>
+            <div className="row" style={{ marginTop: 6 }}>
+              <span className="sub">Realizado {formatBRLCompact(p.realized)}</span>
+              <span className="sub">A vencer {formatBRLCompact(p.pendingRecurring)}</span>
+            </div>
+          </div>
 
-      <section className="grid grid-2">
-        <div className="card">
-          <h2>Regra 50/30/20</h2>
-          <Rule503020View data={m.rule} />
+          <div className="card">
+            <div className="card-h">
+              <h2>Receitas × despesas</h2>
+              <span className="sub">últimos {m.flow.length} meses</span>
+            </div>
+            <IncomeExpenseChart data={m.flow} selected={month} />
+          </div>
         </div>
+
+        <div className="stack">
+          <div className="card">
+            <div className="card-h">
+              <h2>50/30/20</h2>
+              <span className="sub">% da receita</span>
+            </div>
+            <Rule503020View data={m.rule} />
+          </div>
+          <div className="card">
+            <div className="card-h">
+              <h2>Por categoria</h2>
+              {m.pendingMonth > 0 && <Link href="/revisao" className="btn btn-g btn-sm">{m.pendingMonth} a classificar</Link>}
+            </div>
+            <CategoryDonut data={m.byCategory} total={m.categoryTotal} />
+          </div>
+        </div>
+      </div>
+
+      <div className="grid g2 mt">
         <div className="card">
-          <h2>Assinaturas e recorrentes</h2>
+          <div className="card-h">
+            <h2>Assinaturas e recorrentes</h2>
+            {subsMonthly > 0 && (
+              <span className="num" style={{ fontWeight: 600 }}>
+                {formatBRLCompact(subsMonthly)}<span className="sub">/mês</span>
+              </span>
+            )}
+          </div>
           {m.subscriptions.length === 0 && m.fixed.length === 0 ? (
             <p className="muted">Nenhuma recorrência detectada ainda (precisa de 2+ meses de extrato).</p>
           ) : (
             <>
-              {m.subscriptions.length > 0 && (
-                <p className="small">
-                  Assinaturas: <strong className="num">{formatBRL(subsMonthly)}/mês</strong> ·{" "}
-                  <strong className="num">{formatBRL(subsMonthly * 12)}/ano</strong>
-                </p>
+              {m.subscriptions.filter((x) => x.priceIncrease).slice(0, 2).map((x) => (
+                <div className="alert at" key={`inc-${x.merchantKey}`} style={{ marginBottom: 8 }}>
+                  <Icon name="alert" />
+                  <div>
+                    <strong>{x.merchant} subiu {formatPercent(x.priceIncrease)}</strong>
+                    <p>A última cobrança veio mais cara que a média anterior.</p>
+                  </div>
+                </div>
+              ))}
+              {subsMonthly > 0 && (
+                <p className="sub">Assinaturas somam {formatBRL(subsMonthly * 12)} por ano.</p>
               )}
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>Estabelecimento</th><th>Próxima</th><th className="right">Valor médio</th></tr>
-                  </thead>
-                  <tbody>
-                    {[...m.subscriptions, ...m.fixed].map((r) => (
-                      <tr key={r.merchantKey}>
-                        <td>
-                          {r.merchant}{" "}
-                          {r.isSubscription && <span className="badge">assinatura</span>}{" "}
-                          {r.priceIncrease && (
-                            <span className="badge badge-warning" title="A última cobrança veio mais cara que a média anterior">
-                              ↑ {formatPercent(r.priceIncrease)}
-                            </span>
-                          )}
-                          <div className="kpi-sub">{categoryLabel(r.categoryId)}</div>
-                        </td>
-                        <td className="num">{formatDate(r.nextDate)}</td>
-                        <td className="right num">{formatBRL(-r.averageAmount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div>
+                {[...m.subscriptions, ...m.fixed].slice(0, 8).map((x) => (
+                  <TxRow
+                    key={x.merchantKey}
+                    categoryId={x.categoryId}
+                    title={x.merchant}
+                    meta={
+                      <>
+                        <span>{x.isSubscription ? "Assinatura" : "Conta fixa"}</span>
+                        <span>· próxima {formatDateShort(x.nextDate)}</span>
+                      </>
+                    }
+                    value={formatBRL(-x.averageAmount)}
+                  />
+                ))}
+                {m.subscriptions.length + m.fixed.length > 8 && (
+                  <p className="sub" style={{ margin: "8px 0 0" }}>
+                    e mais {m.subscriptions.length + m.fixed.length - 8} recorrente(s) · <Link href="/cronograma">ver no cronograma</Link>
+                  </p>
+                )}
               </div>
             </>
           )}
         </div>
-      </section>
+
+        <div className="card">
+          <div className="card-h">
+            <h2>Últimas transações</h2>
+            <Link href="/transacoes" className="btn btn-g btn-sm">Ver todas</Link>
+          </div>
+          {m.recent.length === 0 ? (
+            <p className="muted">Nenhum lançamento em {formatMonth(month)}.</p>
+          ) : (
+            m.recent.map((t) => (
+              <TxRow
+                key={t.id}
+                categoryId={t.categoryId}
+                title={t.merchant}
+                meta={
+                  <>
+                    <CategoryChip categoryId={t.categoryId} />
+                    <span>{formatDateShort(t.date)}</span>
+                  </>
+                }
+                value={formatSignedBRL(t.amount)}
+                valueClass={isNeutral(t.categoryId) ? "neutral" : t.amount > 0 ? "pos" : ""}
+              />
+            ))
+          )}
+        </div>
+      </div>
+
+      <div className="card mt">
+        <div className="row" style={{ alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h2>Reserva de emergência</h2>
+            <div className="sub" style={{ marginTop: 2 }}>
+              {r.status === "sem_dados"
+                ? "Precisamos de despesas no extrato para calcular o custo de vida."
+                : r.status === "completa"
+                  ? `Meta de ${r.targetMonths} meses atingida: ${formatBRLCompact(r.balance)}`
+                  : `${(r.monthsCovered ?? 0).toLocaleString("pt-BR")} de ${r.targetMonths} meses · faltam ${formatBRLCompact(r.remaining)}`}
+            </div>
+            {r.status !== "sem_dados" && (
+              <div style={{ marginTop: 10, maxWidth: 520 }}>
+                <Bar value={r.progress} className="acc" label="Progresso da reserva de emergência" />
+              </div>
+            )}
+          </div>
+          <Link href="/metas" className="btn btn-s btn-sm">Ver metas</Link>
+        </div>
+      </div>
     </div>
   );
 }

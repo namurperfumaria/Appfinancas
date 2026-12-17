@@ -28,8 +28,12 @@ dados chegam automaticamente via **Open Finance Brasil** (agregador Pluggy/Belvo
 - **Recorrências e assinaturas** (valor ±5%, mensal), com alerta de aumento de preço.
 - **Métricas**: receitas, despesas, fluxo de caixa, sobra para investir, taxa de poupança, 50/30/20, gastos por
   categoria, projeção do mês, reserva de emergência em meses, comprometimento com dívida.
-- **Telas**: Painel, Importar extrato, Revisão de categorias (“lembrar para este estabelecimento”), Transações
-  (filtros) e Cronograma mensal. Tema claro/escuro, responsivo, instalável (PWA).
+- **Telas**: Painel (selo “Mês fechado” quando não há nada a classificar), Importar extrato, Revisão de categorias
+  (“lembrar para este estabelecimento”), Transações (filtros, agrupadas por dia), Cronograma mensal e **Metas**
+  (reserva de emergência em meses de custo de vida + metas livres com aporte mensal necessário). Design system de
+  `docs/02-design-system.md` (tokens em `app/globals.css`), marca “Mira”, tema claro/escuro, barra inferior no celular e
+  lateral no desktop, instalável (PWA).
+- **Páginas legais (rascunho)**: `/termos` e `/privacidade` — revisar com advogado antes de publicar.
 - **LGPD no MVP**: dados não saem do dispositivo; exportar (JSON) e excluir tudo na tela de importação.
 - Botão **“Carregar dados de exemplo”** (extratos fictícios em `public/exemplos/`).
 
@@ -44,6 +48,7 @@ npm test             # testes (Vitest)
 npx tsc --noEmit     # checagem de tipos
 npm run build && npm start   # produção
 npm run gerar-exemplos       # regenera os extratos fictícios de public/exemplos/
+npm run gerar-icones         # regenera favicon/ícones PWA a partir de docs/marca/ (usa sharp)
 ```
 
 Variáveis de ambiente: copie `.env.example` para `.env.local`. **Nenhuma é necessária no MVP**; elas serão usadas
@@ -65,6 +70,7 @@ lib/
   parsers/                # OFX, CSV, stub de PDF, utilitários de data/valor/encoding
   categorization/         # Normalização, motor de regras, dedup, transferências, recorrências, pipeline
   metrics/                # Fórmulas do plano de produto (§3)
+  goals/                  # Metas: reserva de emergência e aporte mensal necessário
   format/brl.ts           # Formatação BRL (Intl pt-BR) e compacta ("R$ 1,2 mil", "R$ 3,4 mi")
   integrations/           # BankDataProvider (upload manual + stubs Open Finance Pluggy/Belvo)
   repositories/           # Interfaces + implementação localStorage/memória
