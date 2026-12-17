@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "App Finanças — controle de gastos",
-    short_name: "Finanças",
+    name: "No Centavo — controle de gastos",
+    short_name: "No Centavo",
     description: "Importe extratos, categorize gastos e acompanhe seu mês.",
     start_url: "/",
     display: "standalone",

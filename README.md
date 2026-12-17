@@ -1,4 +1,6 @@
-# App Finanças — controle de gastos com upload de extrato
+# No Centavo — controle de gastos com upload de extrato
+
+> Nome do app: **No Centavo**, por Thierry Finanças. O repositório continua `appfinancas`.
 
 App web (PWA) para **controle de gastos a partir do extrato bancário**: você importa o OFX/CSV do banco, o app
 **categoriza por estabelecimento** (iFood, Uber, Netflix, Enel…), separa **receitas**, despesas, aportes e

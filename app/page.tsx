@@ -62,7 +62,7 @@ export default function DashboardPage() {
   if (!transactions.length) {
     return (
       <div className="card empty stack" style={{ alignItems: "center" }}>
-        <h1>Bem-vindo ao App Finanças</h1>
+        <h1>Bem-vindo ao No Centavo</h1>
         <p className="muted">Importe um extrato OFX ou CSV do seu banco para ver para onde vai o seu dinheiro.</p>
         <div className="row" style={{ justifyContent: "center" }}>
           <Link href="/importar" className="btn btn-primary">Importar extrato</Link>

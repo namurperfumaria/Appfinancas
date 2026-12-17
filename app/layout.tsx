@@ -3,10 +3,10 @@ import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: { default: "App Finanças", template: "%s · App Finanças" },
+  title: { default: "No Centavo", template: "%s · No Centavo" },
   description: "Controle de gastos com upload de extrato, categorização automática e cronograma mensal.",
-  applicationName: "App Finanças",
-  appleWebApp: { capable: true, title: "Finanças", statusBarStyle: "default" },
+  applicationName: "No Centavo",
+  appleWebApp: { capable: true, title: "No Centavo", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

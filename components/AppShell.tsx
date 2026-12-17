@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="shell">
       <nav className="sidebar" aria-label="Navegação principal">
         <Link href="/" className="brand">
-          App Finanças
+          No Centavo
         </Link>
         {NAV.map((item) => (
           <Link
