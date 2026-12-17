@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="No Centavo — ícone do app">
+<title>No Centavo — ícone do app</title>
+<defs><linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#21437E"/><stop offset="1" stop-color="#14295A"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#bg3)"/>
+<g transform="translate(106 106) scale(3.0)"><path d="M12 67A38 38 0 0 1 61.74 30.86" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/><path d="M75.43 38.76A38 38 0 0 1 88 67" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/><path d="M50 67 L62.5 45.35" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="67" r="9.5" fill="#FFFFFF"/><circle cx="69" cy="34.09" r="6.5" fill="#D9B26A"/></g>
+</svg>
