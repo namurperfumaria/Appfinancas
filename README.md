@@ -132,8 +132,9 @@ docs/                     # Plano de produto, design system, arquitetura, taxono
 
 ## Limitações conhecidas (MVP)
 
-- **Ainda não publicado:** falta criar Supabase e Vercel (passo a passo em [docs/05-supabase-setup.md](docs/05-supabase-setup.md)).
-  Até lá o app roda em modo local: dados só no navegador atual.
+- **Publicado** em https://nocentavo.vercel.app (Vercel, deploy a cada push em `main`), com Supabase `nocentavo`
+  (região São Paulo, ref `ckuyvxfwiqeilwcebsib`) em modo nuvem. Ajustes de Auth (URL do site, e-mails em português)
+  ficam no painel do Supabase: ver [docs/05-supabase-setup.md](docs/05-supabase-setup.md).
 - **App na tela de início:** pronto como PWA (faixa de instalação para iPhone e Android). Ver
   [docs/06-app-na-tela-de-inicio.md](docs/06-app-na-tela-de-inicio.md).
 - Modo consultor: o consultor precisa ter conta e `papel = 'consultor'` (definido por SQL) antes do convite; sem
