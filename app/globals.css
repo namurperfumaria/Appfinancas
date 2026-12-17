@@ -436,14 +436,55 @@ button.chip[aria-pressed=true] { border-color: var(--cor-primaria); background: 
 .icon-btn-sm:hover { background: var(--cor-superficie-2); }
 
 /* Código de vínculo do WhatsApp */
-.wa-codigo { font-size: 26px; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; padding: 14px 16px; border-radius: 12px; background: var(--surface-2, rgba(29, 58, 110, 0.06)); text-align: center; user-select: all; }
+.wa-codigo { font-size: 26px; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; padding: 14px 16px; border-radius: 12px; background: var(--cor-superficie-2); text-align: center; user-select: all; }
 .atalho-chave { font-size: 14px; letter-spacing: 0; word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .atalho-passos summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .atalho-passos ol { padding-left: 20px; display: grid; gap: 10px; margin: 8px 0; }
 .atalho-passos ul { padding-left: 18px; margin: 6px 0; display: grid; gap: 4px; }
 .atalho-url { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
-.atalho-url code { font-size: 13px; word-break: break-all; padding: 6px 8px; border-radius: 8px; background: var(--surface-2, rgba(29, 58, 110, 0.06)); }
+.atalho-url code { font-size: 13px; word-break: break-all; padding: 6px 8px; border-radius: 8px; background: var(--cor-superficie-2); }
 .atalho-rapido { padding-left: 20px; display: grid; gap: 8px; margin: 0; }
 .atalho-etapa { font-size: 15px; margin: 14px 0 2px; }
 .atalho-erros { padding-left: 18px; display: grid; gap: 6px; margin: 6px 0; }
 .atalho-passos code { font-size: 13px; }
+
+/* ---------- Atalho do iPhone: destaque no painel e página guiada ---------- */
+.atalho-hero, .atalho-banner { position: relative; overflow: hidden; color: #fff; border-radius: 20px; background: linear-gradient(135deg, #1D3A6E 0%, #2B4F8C 60%, #3A5F9E 100%); }
+.atalho-hero::after, .atalho-banner::after { content: ""; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(184,137,47,.45), rgba(184,137,47,0) 70%); pointer-events: none; }
+.atalho-hero { padding: 24px 20px; }
+.atalho-hero h1 { color: #fff; font-size: 28px; margin: 4px 0 8px; }
+.atalho-hero .eyebrow { color: #E7C886; }
+.atalho-hero p { color: rgba(255,255,255,.9); margin: 0 0 12px; }
+.atalho-hero strong, .atalho-banner strong { color: #fff; }
+.atalho-hero-icone, .atalho-banner-icone { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: #B8892F; color: #fff; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.atalho-hero-icone svg, .atalho-banner-icone svg { width: 30px; height: 30px; }
+.atalho-exemplos { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.atalho-exemplos span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+.atalho-hero-sub { font-size: 14px; color: rgba(255,255,255,.8) !important; }
+.atalho-video { background: #fff; color: #1D3A6E; border-color: #fff; }
+.passo { margin-top: 14px; }
+.passo-topo { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.passo-topo h2 { margin: 0; font-size: 19px; }
+.passo-num { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; background: var(--cor-primaria); color: var(--cor-sobre-primaria); }
+.passo-num svg { width: 20px; height: 20px; }
+.passo-feito .passo-num { background: var(--cor-positivo); color: #fff; }
+.passo-corpo { display: grid; gap: 12px; }
+.passo-corpo p { margin: 0; }
+.passo-img { width: 100%; border-radius: 14px; display: block; border: 1px solid var(--cor-borda); }
+.passo-img-p { max-width: 360px; }
+.passo-lista, .passo-marcas { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.passo-marcas { list-style: none; padding-left: 0; }
+.passo-marcas li { position: relative; padding-left: 36px; min-height: 26px; }
+.marca-num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #E53935; color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; position: absolute; left: 0; top: -1px; }
+.passo-codigo { display: block; width: 100%; font-size: 15px; padding: 10px 12px; border-radius: 10px; background: var(--cor-superficie-2); word-break: break-all; margin-top: 6px; user-select: all; }
+.btn-grande { min-height: 54px; font-size: 17px; width: 100%; justify-content: center; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--cor-negativo); text-decoration: underline; cursor: pointer; font: inherit; }
+.atalho-erros-card summary { cursor: pointer; }
+.atalho-banner { display: flex; gap: 14px; align-items: flex-start; padding: 18px; margin-bottom: 16px; }
+.atalho-banner > div { position: relative; z-index: 1; min-width: 0; }
+.atalho-banner .atalho-banner-icone { flex: none; margin: 0; width: 52px; height: 52px; }
+.atalho-banner h2 { color: #fff; margin: 0 0 4px; font-size: 18px; }
+.atalho-banner p { color: rgba(255,255,255,.88); margin: 0 0 12px; font-size: 14.5px; }
+.atalho-banner .row-wrap { gap: 8px; }
+.atalho-banner .btn-ouro { background: #B8892F; border-color: #B8892F; color: #fff; font-weight: 700; }
+.atalho-banner .btn-ghost-w { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; }

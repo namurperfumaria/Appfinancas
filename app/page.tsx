@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AtalhoBanner } from "@/components/AtalhoBanner";
 import { useMemo } from "react";
 import { useFinanceData } from "@/components/useFinanceData";
 import { useAppHref } from "@/components/RepositoriesContext";
@@ -104,6 +105,8 @@ export default function DashboardPage() {
 
   if (!transactions.length) {
     return (
+      <>
+      <AtalhoBanner />
       <div className="card empty stack">
         <h1>Bem-vindo ao No Centavo</h1>
         <p className="muted">Anote seus gastos e entradas do dia a dia e veja para onde vai o seu dinheiro. Comece pelo salário e pelos gastos fixos (aluguel, escola, contas).</p>
@@ -113,6 +116,7 @@ export default function DashboardPage() {
         </div>
         <DataLocationNote />
       </div>
+      </>
     );
   }
 
@@ -139,6 +143,8 @@ export default function DashboardPage() {
           {!readOnly && <Link href="/lancar" className="btn btn-p btn-sm"><Icon name="plus" />Lançar</Link>}
         </div>
       </div>
+
+      {!readOnly && <AtalhoBanner />}
 
       {m.pendingMonth > 0 && (
         <div className="alert at" style={{ marginBottom: 16 }}>
