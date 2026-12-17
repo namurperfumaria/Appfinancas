@@ -6,6 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { BrandLogo } from "./Brand";
 import { Icon, type IconName } from "./Icons";
 import { useFinanceData } from "./useFinanceData";
+import { useAuth } from "./AuthProvider";
+import { MigrationBanner } from "./MigrationBanner";
+import { InstallBanner } from "./InstallBanner";
+import { isAuthPath } from "@/lib/supabase/config";
 
 interface NavItem {
   href: string;
@@ -22,6 +26,9 @@ const NAV: NavItem[] = [
   { href: "/metas", label: "Metas", short: "Metas", icon: "target", sec: "Meu dinheiro" },
   { href: "/importar", label: "Importar extrato", short: "Importar", icon: "up", sec: "Dados" },
   { href: "/revisao", label: "Revisar categorias", short: "Revisão", icon: "review", sec: "Dados" },
+  { href: "/configuracoes/consultor", label: "Meu consultor", short: "Consultor", icon: "shield", sec: "Conta" },
+  { href: "/configuracoes", label: "Conta e privacidade", short: "Conta", icon: "lock", sec: "Conta" },
+  { href: "/consultor", label: "Modo consultor", short: "Carteira", icon: "users", sec: "Consultoria" },
 ];
 
 /** Itens da barra inferior (celular). Revisão fica no botão do topo, com contador. */
@@ -31,10 +38,29 @@ type Theme = "light" | "dark";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [theme, setTheme] = useState<Theme | null>(null);
-  const { transactions } = useFinanceData();
-  const pending = useMemo(() => transactions.filter((t) => t.categorySource === "fallback").length, [transactions]);
+  if (isAuthPath(pathname)) return <AuthShell>{children}</AuthShell>;
+  return <FullShell pathname={pathname}>{children}</FullShell>;
+}
 
+/** Telas de login/cadastro: sem navegação do app. */
+function AuthShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="auth-shell">
+      <Link href="/" className="brand" aria-label="No Centavo — início">
+        <BrandLogo />
+      </Link>
+      <main className="auth-main" id="conteudo">{children}</main>
+      <footer className="app-footer">
+        <span>No Centavo · por Thierry Finanças</span>
+        <Link href="/termos">Termos de uso</Link>
+        <Link href="/privacidade">Política de privacidade</Link>
+      </footer>
+    </div>
+  );
+}
+
+function useTheme() {
+  const [theme, setTheme] = useState<Theme | null>(null);
   useEffect(() => {
     setTheme((document.documentElement.dataset.theme as Theme) ?? "light");
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -48,18 +74,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     localStorage.setItem("appfinancas:theme", next);
     setTheme(next);
   };
+  return { theme, toggleTheme };
+}
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
+function FullShell({ children, pathname }: { children: React.ReactNode; pathname: string }) {
+  const { theme, toggleTheme } = useTheme();
+  const { transactions } = useFinanceData();
+  const { mode, user, perfil } = useAuth();
+  const pending = useMemo(() => transactions.filter((t) => t.categorySource === "fallback").length, [transactions]);
+  // Modo consultor: demonstração no modo local; na nuvem só para quem tem papel consultor/admin
+  const showConsultor = mode === "local" || perfil?.papel === "consultor" || perfil?.papel === "admin";
+  const nav = NAV.filter((n) => n.href !== "/consultor" || showConsultor);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : href === "/configuracoes" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
   const themeLabel = theme === "dark" ? "Usar tema claro" : "Usar tema escuro";
   let lastSec = "";
 
   return (
     <div className="app">
+      {/* .side ocupa a altura toda da coluna (fundo e borda); a nav interna é que fica sticky */}
+      <aside className="side">
       <nav className="sidebar" aria-label="Navegação principal">
         <Link href="/" className="brand" aria-label="No Centavo — início">
           <BrandLogo />
         </Link>
-        {NAV.map((item) => {
+        {nav.map((item) => {
           const sec = item.sec !== lastSec ? (lastSec = item.sec) : null;
           return (
             <div key={item.href}>
@@ -82,9 +122,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>
             <Link href="/termos">Termos de uso</Link> · <Link href="/privacidade">Privacidade</Link>
           </span>
-          <span>Dados só neste navegador (MVP).</span>
+          {mode === "local" ? (
+            <Link href="/configuracoes" className="mode-note" title="A nuvem ainda não foi configurada: os dados ficam no armazenamento deste navegador.">
+              <Icon name="device" size={14} />Dados só neste navegador
+            </Link>
+          ) : user ? (
+            <span className="mode-note">
+              <Icon name="cloud" size={14} />
+              <span className="ellipsis" title={user.email}>{user.email}</span>
+              <Link href="/sair" className="nav-sair">Sair</Link>
+            </span>
+          ) : null}
         </div>
       </nav>
+      </aside>
 
       <div className="app-col">
         <header className="topbar">
@@ -103,14 +154,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={themeLabel}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
+          <Link
+            href="/configuracoes"
+            className="icon-btn only-mobile"
+            aria-label={mode === "local" ? "Conta e privacidade (dados só neste navegador)" : "Conta e privacidade"}
+          >
+            <Icon name={mode === "local" ? "device" : "cloud"} />
+          </Link>
         </header>
         <main className="main" id="conteudo">
+          <InstallBanner />
+          <MigrationBanner />
           {children}
           <footer className="app-footer">
             <span>No Centavo · por Thierry Finanças</span>
             <Link href="/termos">Termos de uso</Link>
             <Link href="/privacidade">Política de privacidade</Link>
             <span>Conteúdo educacional, sem recomendação de investimentos.</span>
+            {mode === "local" && <span className="only-mobile-inline">Dados só neste navegador.</span>}
           </footer>
         </main>
       </div>

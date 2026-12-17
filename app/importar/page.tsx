@@ -7,6 +7,8 @@ import { decodeStatementBytes, detectFormat } from "@/lib/parsers";
 import { deleteAllData, ensureAccount, exportAllData, importStatement, type ImportSummary } from "@/lib/services/finance";
 import { getRepositories } from "@/lib/repositories";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
+import { DataLocationNote } from "@/components/DataLocationNote";
+import { useAuth } from "@/components/AuthProvider";
 import { SampleDataButton } from "@/components/SampleDataButton";
 import { Icon } from "@/components/Icons";
 import { parseMoneyInput } from "@/lib/goals";
@@ -17,6 +19,7 @@ type Result = (ImportSummary & { ok: true }) | { ok: false; fileName: string; er
 
 export default function ImportPage() {
   const { accounts, settings } = useFinanceData();
+  const { mode } = useAuth();
   const [accountId, setAccountId] = useState("");
   const [newName, setNewName] = useState("");
   const [newBank, setNewBank] = useState("");
@@ -190,7 +193,7 @@ export default function ImportPage() {
           <Icon name="shield" />
           <div>
             <strong>Sem senha bancária</strong>
-            <p>O arquivo é lido no seu navegador e não é enviado a nenhum servidor. Só as transações ficam salvas neste dispositivo.</p>
+            <p>O arquivo é lido no seu navegador e não é enviado a nenhum servidor. {mode === "nuvem" ? "Só as transações já categorizadas são salvas na sua conta." : "Só as transações ficam salvas neste dispositivo."}</p>
           </div>
         </div>
         <div><SampleDataButton className="btn btn-g" /></div>
@@ -230,7 +233,7 @@ function SettingsCard({ holderName, reserveBalance }: { holderName: string; rese
   };
 
   const wipe = async () => {
-    if (!window.confirm("Excluir todos os lançamentos, contas, regras, metas e configurações deste navegador? Esta ação não pode ser desfeita.")) return;
+    if (!window.confirm("Excluir todos os lançamentos, contas, regras, metas e configurações (deste navegador, ou da sua conta na nuvem quando estiver conectado)? Esta ação não pode ser desfeita.")) return;
     await deleteAllData();
     notifyDataChanged();
   };
@@ -239,7 +242,7 @@ function SettingsCard({ holderName, reserveBalance }: { holderName: string; rese
     <div className="card stack" id="configuracoes">
       <div>
         <h2>Seus dados e configurações</h2>
-        <p className="sub" style={{ marginTop: 2 }}>MVP: os dados ficam só neste navegador (localStorage). Limpar o navegador apaga tudo.</p>
+        <DataLocationNote className="sub" />
       </div>
       <div className="form-grid">
         <label className="field">

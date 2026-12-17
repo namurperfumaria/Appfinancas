@@ -8,6 +8,7 @@ import { formatBRL, formatBRLCompact, formatCompactNumber, formatDate, formatDat
 import { MonthPicker } from "@/components/MonthPicker";
 import { CategoryChip, Kpi, TxRow } from "@/components/ui";
 import { useFinanceData } from "@/components/useFinanceData";
+import { DataError } from "@/components/DataError";
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -22,7 +23,7 @@ function todayIso() {
 }
 
 export default function SchedulePage() {
-  const { loading, transactions, months, month, setMonth } = useFinanceData();
+  const { loading, error, transactions, months, month, setMonth } = useFinanceData();
   const [selected, setSelected] = useState<string | null>(null);
   const today = todayIso();
 
@@ -49,6 +50,7 @@ export default function SchedulePage() {
   }, [transactions, month]);
 
   if (loading) return <p className="muted">Carregando…</p>;
+  if (error) return <DataError message={error} />;
 
   const cells: (string | null)[] = [
     ...Array(data.firstWeekday).fill(null),

@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useFinanceData } from "@/components/useFinanceData";
+import { useAppHref } from "@/components/RepositoriesContext";
+import { DataError } from "@/components/DataError";
 import { MonthPicker } from "@/components/MonthPicker";
 import { SampleDataButton } from "@/components/SampleDataButton";
+import { DataLocationNote } from "@/components/DataLocationNote";
 import { CategoryDonut, IncomeExpenseChart, Rule503020View } from "@/components/charts";
 import { MonthClosedSeal } from "@/components/Brand";
 import { Icon } from "@/components/Icons";
@@ -53,7 +56,8 @@ function prevMonthOf(month: string) {
 }
 
 export default function DashboardPage() {
-  const { loading, transactions, accounts, settings, months, month, setMonth } = useFinanceData();
+  const { loading, error, readOnly, transactions, accounts, settings, months, month, setMonth } = useFinanceData();
+  const href = useAppHref();
 
   const m = useMemo(() => {
     const summary = summarizeMonth(transactions, month);
@@ -87,6 +91,16 @@ export default function DashboardPage() {
   }, [transactions, accounts, settings, months, month]);
 
   if (loading) return <p className="muted">Carregando…</p>;
+  if (error) return <DataError message={error} />;
+
+  if (!transactions.length && readOnly) {
+    return (
+      <div className="card empty stack">
+        <h1>Sem extratos ainda</h1>
+        <p className="muted">Este cliente ainda não importou extratos. Os indicadores aparecem assim que houver lançamentos.</p>
+      </div>
+    );
+  }
 
   if (!transactions.length) {
     return (
@@ -97,7 +111,7 @@ export default function DashboardPage() {
           <Link href="/importar" className="btn btn-p"><Icon name="up" />Importar extrato</Link>
           <SampleDataButton />
         </div>
-        <p className="sub">Seus dados ficam apenas neste navegador.</p>
+        <DataLocationNote />
       </div>
     );
   }
@@ -122,7 +136,7 @@ export default function DashboardPage() {
         </div>
         <div className="head-actions">
           <MonthPicker months={months} value={month} onChange={setMonth} />
-          <Link href="/importar" className="btn btn-p btn-sm"><Icon name="up" />Importar</Link>
+          {!readOnly && <Link href="/importar" className="btn btn-p btn-sm"><Icon name="up" />Importar</Link>}
         </div>
       </div>
 
@@ -131,9 +145,9 @@ export default function DashboardPage() {
           <Icon name="alert" />
           <div>
             <strong>{m.pendingMonth} lançamento{m.pendingMonth > 1 ? "s" : ""} a classificar em {formatMonth(month)}</strong>
-            <p>Confirme as categorias para fechar o mês e deixar o painel preciso.</p>
+            <p>{readOnly ? "O cliente ainda precisa confirmar essas categorias." : "Confirme as categorias para fechar o mês e deixar o painel preciso."}</p>
           </div>
-          <Link href="/revisao" className="btn btn-s btn-sm">Revisar agora</Link>
+          {!readOnly && <Link href="/revisao" className="btn btn-s btn-sm">Revisar agora</Link>}
         </div>
       )}
 
@@ -231,7 +245,7 @@ export default function DashboardPage() {
           <div className="card">
             <div className="card-h">
               <h2>Por categoria</h2>
-              {m.pendingMonth > 0 && <Link href="/revisao" className="btn btn-g btn-sm">{m.pendingMonth} a classificar</Link>}
+              {m.pendingMonth > 0 && !readOnly && <Link href="/revisao" className="btn btn-g btn-sm">{m.pendingMonth} a classificar</Link>}
             </div>
             <CategoryDonut data={m.byCategory} total={m.categoryTotal} />
           </div>
@@ -281,7 +295,7 @@ export default function DashboardPage() {
                 ))}
                 {m.subscriptions.length + m.fixed.length > 8 && (
                   <p className="sub" style={{ margin: "8px 0 0" }}>
-                    e mais {m.subscriptions.length + m.fixed.length - 8} recorrente(s) · <Link href="/cronograma">ver no cronograma</Link>
+                    e mais {m.subscriptions.length + m.fixed.length - 8} recorrente(s) · <Link href={href("/cronograma")}>ver no cronograma</Link>
                   </p>
                 )}
               </div>
@@ -292,7 +306,7 @@ export default function DashboardPage() {
         <div className="card">
           <div className="card-h">
             <h2>Últimas transações</h2>
-            <Link href="/transacoes" className="btn btn-g btn-sm">Ver todas</Link>
+            <Link href={href("/transacoes")} className="btn btn-g btn-sm">Ver todas</Link>
           </div>
           {m.recent.length === 0 ? (
             <p className="muted">Nenhum lançamento em {formatMonth(month)}.</p>
@@ -333,7 +347,7 @@ export default function DashboardPage() {
               </div>
             )}
           </div>
-          <Link href="/metas" className="btn btn-s btn-sm">Ver metas</Link>
+          <Link href={href("/metas")} className="btn btn-s btn-sm">Ver metas</Link>
         </div>
       </div>
     </div>

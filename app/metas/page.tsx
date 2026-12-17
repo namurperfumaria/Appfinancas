@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Goal, TipoMeta } from "@/lib/domain/types";
-import { getRepositories } from "@/lib/repositories";
 import { costOfLiving, monthlyCashFlow } from "@/lib/metrics";
 import {
   DEFAULT_RESERVE_TARGET_MONTHS,
@@ -19,6 +18,8 @@ import { formatBRL, formatBRLCompact, formatDate, formatMonth, formatPercent } f
 import { Icon } from "@/components/Icons";
 import { Bar } from "@/components/ui";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
+import { useRepositoriesContext } from "@/components/RepositoriesContext";
+import { DataError } from "@/components/DataError";
 
 const TIPOS: { id: Exclude<TipoMeta, "reserva">; label: string; cor: string }[] = [
   { id: "viagem", label: "Viagem", cor: "#0EA5E9" },
@@ -37,12 +38,19 @@ function todayIso() {
 const toInput = (n: number) => (n ? formatBRL(n).replace("R$ ", "") : "");
 
 export default function GoalsPage() {
-  const { loading, transactions, accounts, settings, months } = useFinanceData();
+  const { loading, error, transactions, accounts, settings, months } = useFinanceData();
+  const { repos, readOnly } = useRepositoriesContext();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [editing, setEditing] = useState<Goal | "new" | null>(null);
   const today = todayIso();
 
-  const loadGoals = useCallback(async () => setGoals(await getRepositories().goals.list()), []);
+  const loadGoals = useCallback(async () => {
+    try {
+      setGoals(await repos.goals.list());
+    } catch {
+      setGoals([]);
+    }
+  }, [repos]);
   useEffect(() => {
     void loadGoals();
   }, [loadGoals]);
@@ -61,16 +69,17 @@ export default function GoalsPage() {
   }, [transactions, refMonth, settings.reserveBalance, accountsReserve, targetMonths, goals, today, months]);
 
   if (loading) return <p className="muted">Carregando…</p>;
+  if (error) return <DataError message={error} />;
 
   const saveGoal = async (g: Goal) => {
-    await getRepositories().goals.upsert(g);
+    await repos.goals.upsert(g);
     setEditing(null);
     await loadGoals();
     notifyDataChanged();
   };
   const removeGoal = async (g: Goal) => {
     if (!window.confirm(`Excluir a meta "${g.nome}"? Esta ação não pode ser desfeita.`)) return;
-    await getRepositories().goals.remove(g.id);
+    await repos.goals.remove(g.id);
     await loadGoals();
     notifyDataChanged();
   };
@@ -80,12 +89,14 @@ export default function GoalsPage() {
       <div className="head">
         <div>
           <div className="eyebrow">Metas</div>
-          <h1>Suas metas</h1>
+          <h1>{readOnly ? "Metas do cliente" : "Suas metas"}</h1>
           <p className="muted">Primeiro a reserva de emergência; depois os objetivos, com o aporte mensal que cada um pede.</p>
         </div>
-        <button type="button" className="btn btn-p btn-sm" onClick={() => setEditing("new")}>
-          <Icon name="plus" />Nova meta
-        </button>
+        {!readOnly && (
+          <button type="button" className="btn btn-p btn-sm" onClick={() => setEditing("new")}>
+            <Icon name="plus" />Nova meta
+          </button>
+        )}
       </div>
 
       <ReserveCard
@@ -93,6 +104,7 @@ export default function GoalsPage() {
         manualBalance={settings.reserveBalance ?? 0}
         accountsBalance={accountsReserve}
         hasData={transactions.length > 0}
+        readOnly={readOnly}
       />
 
       {(data.items.length > 0 || data.avgAvailable !== null) && (
@@ -124,7 +136,7 @@ export default function GoalsPage() {
         </section>
       )}
 
-      {editing && (
+      {editing && !readOnly && (
         <div className="mt">
           <GoalForm key={editing === "new" ? "new" : editing.id} initial={editing === "new" ? null : editing} today={today} onSave={saveGoal} onCancel={() => setEditing(null)} />
         </div>
@@ -134,13 +146,19 @@ export default function GoalsPage() {
         {data.items.length === 0 && !editing ? (
           <div className="card empty stack">
             <h2>Nenhuma meta ainda</h2>
-            <p className="muted">Viagem, entrada do carro, quitar um empréstimo… Defina o valor e o prazo e o app calcula quanto guardar por mês.</p>
-            <div className="row-wrap"><button type="button" className="btn btn-p" onClick={() => setEditing("new")}><Icon name="plus" />Criar primeira meta</button></div>
+            {readOnly ? (
+              <p className="muted">O cliente ainda não cadastrou metas.</p>
+            ) : (
+              <>
+                <p className="muted">Viagem, entrada do carro, quitar um empréstimo… Defina o valor e o prazo e o app calcula quanto guardar por mês.</p>
+                <div className="row-wrap"><button type="button" className="btn btn-p" onClick={() => setEditing("new")}><Icon name="plus" />Criar primeira meta</button></div>
+              </>
+            )}
           </div>
         ) : (
           <div className="grid g2">
             {data.items.map((p) => (
-              <GoalCard key={p.goal.id} item={p} onEdit={() => setEditing(p.goal)} onRemove={() => removeGoal(p.goal)} />
+              <GoalCard key={p.goal.id} item={p} onEdit={readOnly ? undefined : () => setEditing(p.goal)} onRemove={readOnly ? undefined : () => removeGoal(p.goal)} />
             ))}
           </div>
         )}
@@ -153,18 +171,19 @@ export default function GoalsPage() {
   );
 }
 
-function ReserveCard({ plan, manualBalance, accountsBalance, hasData }: { plan: ReturnType<typeof emergencyReservePlan>; manualBalance: number; accountsBalance: number; hasData: boolean }) {
+function ReserveCard({ plan, manualBalance, accountsBalance, hasData, readOnly }: { plan: ReturnType<typeof emergencyReservePlan>; manualBalance: number; accountsBalance: number; hasData: boolean; readOnly: boolean }) {
+  const { repos } = useRepositoriesContext();
   const [balance, setBalance] = useState(toInput(manualBalance));
   const [saved, setSaved] = useState(false);
   useEffect(() => setBalance(toInput(manualBalance)), [manualBalance]);
 
   const setTarget = async (n: number) => {
-    await getRepositories().settings.update({ reserveTargetMonths: n });
+    await repos.settings.update({ reserveTargetMonths: n });
     notifyDataChanged();
   };
   const saveBalance = async () => {
     const v = parseMoneyInput(balance);
-    await getRepositories().settings.update({ reserveBalance: Number.isFinite(v) && v >= 0 ? v : 0 });
+    await repos.settings.update({ reserveBalance: Number.isFinite(v) && v >= 0 ? v : 0 });
     setSaved(true);
     notifyDataChanged();
     setTimeout(() => setSaved(false), 2000);
@@ -214,8 +233,9 @@ function ReserveCard({ plan, manualBalance, accountsBalance, hasData }: { plan: 
         </div>
       </div>
 
-      <hr className="divider" />
+      {!readOnly && <hr className="divider" />}
 
+      {!readOnly && (
       <div className="form-grid">
         <div className="field">
           <span id="meta-meses">Meta (meses de custo de vida)</span>
@@ -238,7 +258,8 @@ function ReserveCard({ plan, manualBalance, accountsBalance, hasData }: { plan: 
           {saved && <span className="small muted" role="status">Salvo.</span>}
         </div>
       </div>
-      {!hasData && (
+      )}
+      {!hasData && !readOnly && (
         <p className="sub" style={{ marginTop: 12 }}>
           O custo de vida vem da média das despesas dos últimos 6 meses. <Link href="/importar">Importe um extrato</Link> para calcular.
         </p>
@@ -247,7 +268,7 @@ function ReserveCard({ plan, manualBalance, accountsBalance, hasData }: { plan: 
   );
 }
 
-function GoalCard({ item, onEdit, onRemove }: { item: GoalProgress; onEdit: () => void; onRemove: () => void }) {
+function GoalCard({ item, onEdit, onRemove }: { item: GoalProgress; onEdit?: () => void; onRemove?: () => void }) {
   const { goal, status } = item;
   const info = tipoInfo(goal.tipo);
   const pill =
@@ -265,10 +286,12 @@ function GoalCard({ item, onEdit, onRemove }: { item: GoalProgress; onEdit: () =
           </div>
           <h3 style={{ marginTop: 8, overflowWrap: "anywhere" }}>{goal.nome}</h3>
         </div>
-        <div className="row-wrap" style={{ flexWrap: "nowrap", gap: 4 }}>
-          <button type="button" className="icon-btn" style={{ width: 36, height: 36 }} onClick={onEdit} aria-label={`Editar meta ${goal.nome}`}><Icon name="edit" /></button>
-          <button type="button" className="icon-btn" style={{ width: 36, height: 36 }} onClick={onRemove} aria-label={`Excluir meta ${goal.nome}`}><Icon name="trash" /></button>
-        </div>
+        {onEdit && onRemove && (
+          <div className="row-wrap" style={{ flexWrap: "nowrap", gap: 4 }}>
+            <button type="button" className="icon-btn" style={{ width: 36, height: 36 }} onClick={onEdit} aria-label={`Editar meta ${goal.nome}`}><Icon name="edit" /></button>
+            <button type="button" className="icon-btn" style={{ width: 36, height: 36 }} onClick={onRemove} aria-label={`Excluir meta ${goal.nome}`}><Icon name="trash" /></button>
+          </div>
+        )}
       </div>
       <div style={{ marginTop: 12 }}>
         <Bar value={item.progress} color="var(--cv)" label={`Progresso de ${goal.nome}`} />

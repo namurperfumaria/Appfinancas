@@ -10,6 +10,7 @@ import { MonthPicker } from "@/components/MonthPicker";
 import { Icon } from "@/components/Icons";
 import { CategoryChip } from "@/components/ui";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
+import { DataError } from "@/components/DataError";
 
 interface Group {
   key: string;
@@ -30,7 +31,7 @@ const SOURCE: Record<Transaction["categorySource"], { label: string; cls: string
 };
 
 export default function ReviewPage() {
-  const { loading, transactions, months, month, setMonth } = useFinanceData();
+  const { loading, error, transactions, months, month, setMonth } = useFinanceData();
   const [scope, setScope] = useState<"pendentes" | "mes">("pendentes");
 
   const groups = useMemo(() => {
@@ -54,6 +55,7 @@ export default function ReviewPage() {
   }, [transactions, scope, month]);
 
   if (loading) return <p className="muted">Carregando…</p>;
+  if (error) return <DataError message={error} />;
 
   const fallbackCount = transactions.filter((t) => t.categorySource === "fallback").length;
   const done = transactions.length - fallbackCount;

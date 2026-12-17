@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Account, Settings, Transaction, UserRule } from "@/lib/domain/types";
-import { getRepositories } from "@/lib/repositories";
+import { useRepositoriesContext } from "./RepositoriesContext";
 
 const CHANGED = "appfinancas:changed";
 const MONTH_KEY = "appfinancas:month";
@@ -14,6 +14,10 @@ export function notifyDataChanged() {
 
 export interface FinanceData {
   loading: boolean;
+  /** Mensagem de erro ao carregar (ex.: sessão expirada, sem conexão com a nuvem). */
+  error: string | null;
+  /** true no modo consultor (dados de um cliente, somente leitura). */
+  readOnly: boolean;
   transactions: Transaction[];
   accounts: Account[];
   rules: UserRule[];
@@ -29,9 +33,12 @@ function currentMonth(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Carrega os dados do repositório local e mantém o mês selecionado entre telas. */
+/** Carrega os dados do repositório do contexto (local, nuvem ou cliente do consultor) e mantém o mês entre telas. */
 export function useFinanceData(): FinanceData {
+  const { repos, readOnly, scope } = useRepositoriesContext();
+  const monthKey = scope ? `${MONTH_KEY}:${scope}` : MONTH_KEY;
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [rules, setRules] = useState<UserRule[]>([]);
@@ -39,19 +46,24 @@ export function useFinanceData(): FinanceData {
   const [month, setMonthState] = useState<string>("");
 
   const reload = useCallback(async () => {
-    const repos = getRepositories();
-    const [t, a, r, s] = await Promise.all([
-      repos.transactions.list(),
-      repos.accounts.list(),
-      repos.rules.list(),
-      repos.settings.get(),
-    ]);
-    setTransactions(t);
-    setAccounts(a);
-    setRules(r);
-    setSettings(s);
-    setLoading(false);
-  }, []);
+    try {
+      const [t, a, r, s] = await Promise.all([
+        repos.transactions.list(),
+        repos.accounts.list(),
+        repos.rules.list(),
+        repos.settings.get(),
+      ]);
+      setTransactions(t);
+      setAccounts(a);
+      setRules(r);
+      setSettings(s);
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível carregar os dados.");
+    } finally {
+      setLoading(false);
+    }
+  }, [repos]);
 
   useEffect(() => {
     reload();
@@ -72,15 +84,18 @@ export function useFinanceData(): FinanceData {
   // mês padrão: o salvo, senão o mais recente com dados, senão o atual
   useEffect(() => {
     if (loading) return;
-    const saved = localStorage.getItem(MONTH_KEY);
+    const saved = localStorage.getItem(monthKey);
     if (saved && (months.includes(saved) || months.length === 0)) setMonthState(saved);
     else setMonthState(months[months.length - 1] ?? currentMonth());
-  }, [loading, months]);
+  }, [loading, months, monthKey]);
 
-  const setMonth = useCallback((m: string) => {
-    localStorage.setItem(MONTH_KEY, m);
-    setMonthState(m);
-  }, []);
+  const setMonth = useCallback(
+    (m: string) => {
+      localStorage.setItem(monthKey, m);
+      setMonthState(m);
+    },
+    [monthKey],
+  );
 
-  return { loading, transactions, accounts, rules, settings, months, month: month || currentMonth(), setMonth, reload };
+  return { loading, error, readOnly, transactions, accounts, rules, settings, months, month: month || currentMonth(), setMonth, reload };
 }

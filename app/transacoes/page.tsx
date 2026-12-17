@@ -10,11 +10,14 @@ import { MonthPicker } from "@/components/MonthPicker";
 import { Icon } from "@/components/Icons";
 import { CategoryChip, TxRow } from "@/components/ui";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
+import { useRepositoriesContext } from "@/components/RepositoriesContext";
+import { DataError } from "@/components/DataError";
 
 const PAGE = 100;
 
 export default function TransactionsPage() {
-  const { loading, transactions, accounts, months, month, setMonth } = useFinanceData();
+  const { loading, error, transactions, accounts, months, month, setMonth } = useFinanceData();
+  const { repos, readOnly } = useRepositoriesContext();
   const [allMonths, setAllMonths] = useState(false);
   const [accountId, setAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -62,6 +65,7 @@ export default function TransactionsPage() {
   }, [filtered, limit]);
 
   if (loading) return <p className="muted">Carregando…</p>;
+  if (error) return <DataError message={error} />;
 
   return (
     <div>
@@ -128,14 +132,14 @@ export default function TransactionsPage() {
                     categoryId={t.categoryId}
                     title={t.merchant}
                     meta={
-                      editing === t.id ? (
+                      editing === t.id && !readOnly ? (
                         <span className="row-wrap" style={{ width: "100%" }}>
                           <CategorySelect
                             className="input-sm"
                             value={t.categoryId}
                             label={`Categoria de ${t.merchant}`}
                             onChange={async (id) => {
-                              await correctCategory(t.id, id, false);
+                              await correctCategory(t.id, id, false, repos);
                               setEditing(null);
                               notifyDataChanged();
                             }}
@@ -144,7 +148,7 @@ export default function TransactionsPage() {
                         </span>
                       ) : (
                         <>
-                          <CategoryChip categoryId={t.categoryId} onClick={() => setEditing(t.id)} title={`${sub.categoriaNome} › ${sub.nome}`} />
+                          <CategoryChip categoryId={t.categoryId} onClick={readOnly ? undefined : () => setEditing(t.id)} title={`${sub.categoriaNome} › ${sub.nome}`} />
                           <span>{accName.get(t.accountId) ?? "—"}</span>
                           {t.recurring && (
                             <span title="Recorrente" style={{ display: "inline-flex" }}>
