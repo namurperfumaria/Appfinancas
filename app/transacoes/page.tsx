@@ -46,7 +46,8 @@ export default function TransactionsPage() {
     let outflow = 0;
     for (const t of filtered) {
       if (isNeutral(t.categoryId)) continue;
-      if (t.amount > 0) inflow += t.amount;
+      // estorno (valor positivo em categoria de despesa) reduz a saída em vez de contar como entrada
+      if (t.amount > 0 && getSubcategoria(t.categoryId).tipo !== "despesa") inflow += t.amount;
       else outflow += t.amount;
     }
     return { inflow, outflow };

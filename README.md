@@ -22,8 +22,9 @@ futuro, os dados chegam automaticamente via **Open Finance Brasil** (agregador P
 
 - **Importar extrato** (arrastar e soltar): OFX 1.x (SGML) e 2.x (XML); CSV com detecção de separador
   (`;`, `,`, tab), datas `dd/mm/aaaa` e `aaaa-mm-dd`, valores `1.234,56` e `-1234.56`, colunas de crédito/débito
-  separadas e perfis de Nubank (conta e fatura), Itaú, Inter, Bradesco, BB, Santander e C6. PDF: interface
-  definida, implementação na v1.1.
+  separadas e perfis de Nubank (conta e fatura), Itaú, Inter, Bradesco, BB, Santander e C6. **PDF** de fatura
+  de cartão e de extrato (leitor genérico de linhas: data, descrição, valor e saldo; aceita PDF com senha, lido
+  no navegador sem enviar o arquivo).
 - **Deduplicação** por `FITID` ou data + valor + descrição normalizada (reimportar não duplica).
 - **Categorização automática** com `docs/categorias.json`: limpeza (PAG\*, MP\*, STONE\*, PIX ENVIADO…), regra do
   usuário (aprende com a correção), regras globais (`comeca` > `contem`, padrão mais longo vence, palavras curtas
@@ -91,7 +92,7 @@ proxy.ts                  # Next 16: renova sessão e protege rotas no modo nuve
 components/               # AppShell, AuthProvider, RepositoriesContext, MigrationBanner, gráficos, hook de dados
 lib/
   domain/types.ts         # Tipos de domínio (ParsedTransaction, Transaction, UserRule…)
-  parsers/                # OFX, CSV, stub de PDF, utilitários de data/valor/encoding
+  parsers/                # OFX, CSV, PDF (pdfjs no navegador), utilitários de data/valor/encoding
   categorization/         # Normalização, motor de regras, dedup, transferências, recorrências, pipeline
   metrics/                # Fórmulas do plano de produto (§3)
   goals/                  # Metas: reserva de emergência e aporte mensal necessário
@@ -115,7 +116,7 @@ docs/                     # Plano de produto, design system, arquitetura, taxono
 
 | Fase | Escopo |
 |---|---|
-| **MVP (v1)** | Upload OFX/CSV multi-banco, dedup, categorização por regras + aprendizado, recorrências, painel, cronograma, revisão, metas, Supabase (auth e-mail/senha e link mágico, consentimento LGPD, RLS), modo consultor básico (convite, leitura revogável, semáforo, log). **Próximos passos:** ativar o projeto Supabase ([docs/05](docs/05-supabase-setup.md)), 2FA, relatório PDF do consultor, PDF Nubank/Itaú (v1.1). |
+| **MVP (v1)** | Upload OFX/CSV multi-banco, dedup, categorização por regras + aprendizado, recorrências, painel, cronograma, revisão, metas, Supabase (auth e-mail/senha e link mágico, consentimento LGPD, RLS), modo consultor básico (convite, leitura revogável, semáforo, log). **Próximos passos:** ativar o projeto Supabase ([docs/05](docs/05-supabase-setup.md)), 2FA, relatório PDF do consultor, validar o leitor de PDF com faturas reais de cada banco. |
 | **v2** | Open Finance via agregador (Pluggy/Belvo), categorização assistida por IA com nível de confiança (Claude API), insights automáticos e push, orçamento por categoria, visão familiar, app nativo (Expo), regras compartilhadas na carteira do consultor. |
 | **v3** | Patrimônio consolidado (B3/Open Finance), IR (informe, carnê-leão), simuladores, parcerias e API para outros consultores. |
 
@@ -139,6 +140,8 @@ docs/                     # Plano de produto, design system, arquitetura, taxono
   [docs/06-app-na-tela-de-inicio.md](docs/06-app-na-tela-de-inicio.md).
 - Modo consultor: o consultor precisa ter conta e `papel = 'consultor'` (definido por SQL) antes do convite; sem
   relatório PDF, notas ou 2FA ainda.
-- PDF ainda não suportado (exporte OFX/CSV no app do banco).
+- PDF: lê PDFs com texto (os baixados do app ou site do banco). PDF escaneado ou foto não funciona (precisaria de
+  OCR). Layouts muito diferentes podem precisar de ajuste: os testes usam PDFs fictícios gerados por
+  `scripts/gerar-pdfs-teste.py`.
 - Recorrências precisam de pelo menos 2 meses de extrato; contas com valor muito variável (ex.: energia) podem
   não ser detectadas pela tolerância de ±5%.

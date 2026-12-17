@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { TipoConta } from "@/lib/domain/types";
-import { decodeStatementBytes, detectFormat } from "@/lib/parsers";
-import { deleteAllData, ensureAccount, exportAllData, importStatement, type ImportSummary } from "@/lib/services/finance";
+import { decodeStatementBytes, detectFormat, PdfPasswordError } from "@/lib/parsers";
+import { deleteAllData, ensureAccount, exportAllData, importPdf, importStatement, type ImportSummary } from "@/lib/services/finance";
 import { getRepositories } from "@/lib/repositories";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
 import { DataLocationNote } from "@/components/DataLocationNote";
@@ -46,6 +46,25 @@ export default function ImportPage() {
     return acc.id;
   }
 
+  /** PDF com senha (comum em faturas enviadas por e-mail): pede a senha aqui; ela não é guardada. */
+  async function importPdfWithPassword(file: File, accId: string, creditCard?: boolean): Promise<ImportSummary | null> {
+    const bytes = await file.arrayBuffer();
+    let password: string | undefined;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        return await importPdf(file.name, bytes, accId, { creditCard, password });
+      } catch (e) {
+        if (!(e instanceof PdfPasswordError)) throw e;
+        const typed = window.prompt(
+          `${e.incorrect ? "Senha incorreta. " : ""}O arquivo ${file.name} tem senha. Digite a senha do PDF (nos bancos costuma ser parte do CPF). Ela não é guardada.`,
+        );
+        if (typed === null) throw new Error("Importação cancelada: o PDF tem senha.");
+        password = typed;
+      }
+    }
+    throw new Error("Senha do PDF incorreta.");
+  }
+
   async function handleFiles(files: FileList | File[]) {
     const list = Array.from(files);
     if (!list.length) return;
@@ -60,10 +79,15 @@ export default function ImportPage() {
     for (const file of list) {
       try {
         if (file.size > MAX_FILE_BYTES) throw new Error("Arquivo maior que 10 MB.");
+        const creditCard = acc?.tipo === "cartao" ? true : undefined;
         const fmt = detectFormat(file.name);
-        if (fmt === "pdf") throw new Error("PDF chega na v1.1. Exporte o extrato em OFX ou CSV no app/site do banco.");
+        if (fmt === "pdf" || file.type === "application/pdf") {
+          const r = await importPdfWithPassword(file, accId, creditCard);
+          if (r) out.push({ ...r, ok: true });
+          continue;
+        }
         const text = decodeStatementBytes(await file.arrayBuffer());
-        const r = await importStatement(file.name, text, accId, { creditCard: acc?.tipo === "cartao" ? true : undefined });
+        const r = await importStatement(file.name, text, accId, { creditCard });
         out.push({ ...r, ok: true });
       } catch (e) {
         out.push({ ok: false, fileName: file.name, error: e instanceof Error ? e.message : "Erro desconhecido." });
@@ -80,7 +104,7 @@ export default function ImportPage() {
         <div>
           <div className="eyebrow">Importar</div>
           <h1>Upload de extrato</h1>
-          <p className="muted">OFX ou CSV de Nubank, Itaú, Inter, Bradesco, BB, Santander, C6 e outros. Repetiu um período? As duplicadas são ignoradas.</p>
+          <p className="muted">OFX, CSV ou PDF (fatura do cartão ou extrato) de Nubank, Itaú, Inter, Bradesco, BB, Santander, C6 e outros. Repetiu um período? As duplicadas são ignoradas.</p>
         </div>
       </div>
 
@@ -120,7 +144,7 @@ export default function ImportPage() {
           )}
         </div>
         {selected?.tipo === "cartao" && !creating && (
-          <p className="sub">Fatura de cartão: compras positivas no arquivo serão lançadas como saída.</p>
+          <p className="sub">Fatura de cartão: as compras da fatura (CSV, OFX ou PDF) entram como saída e o pagamento da fatura não conta como renda.</p>
         )}
 
         <div
@@ -128,7 +152,7 @@ export default function ImportPage() {
           data-active={dragging}
           role="button"
           tabIndex={0}
-          aria-label="Arraste arquivos OFX ou CSV aqui ou clique para escolher"
+          aria-label="Arraste arquivos OFX, CSV ou PDF aqui ou clique para escolher"
           aria-busy={busy}
           onClick={() => inputRef.current?.click()}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && inputRef.current?.click()}
@@ -145,12 +169,12 @@ export default function ImportPage() {
         >
           <Icon name="up" />
           <strong>{busy ? "Processando…" : "Arraste o extrato aqui"}</strong>
-          <span className="sub">OFX ou CSV · até 10 MB (PDF em breve)</span>
+          <span className="sub">OFX, CSV ou PDF · até 10 MB</span>
           <span className="btn btn-s btn-sm" style={{ marginTop: 6 }}>Escolher arquivo</span>
           <input
             ref={inputRef}
             type="file"
-            accept=".ofx,.qfx,.csv,.txt,.pdf"
+            accept=".ofx,.qfx,.csv,.txt,.pdf,application/pdf"
             multiple
             hidden
             onChange={(e) => {

@@ -4,12 +4,10 @@ import {
   decodeStatementBytes,
   detectFormat,
   detectSeparator,
-  NotImplementedError,
   ofxParser,
   parseAmount,
   parseDate,
   parseStatement,
-  pdfParser,
 } from "@/lib/parsers";
 import { fixture, publicFile } from "./helpers";
 
@@ -208,8 +206,7 @@ describe("detecção de formato, encoding e PDF", () => {
     expect(decodeStatementBytes(new TextEncoder().encode("\uFEFFCrédito"))).toBe("Crédito");
   });
 
-  it("PDF é stub com interface definida (v1.1)", async () => {
-    expect(pdfParser.format).toBe("pdf");
-    await expect(pdfParser.parse(new ArrayBuffer(0), opts)).rejects.toBeInstanceOf(NotImplementedError);
+  it("parseStatement pede os bytes para PDF", () => {
+    expect(() => parseStatement("fatura.pdf", "", opts)).toThrow(/bytes/);
   });
 });

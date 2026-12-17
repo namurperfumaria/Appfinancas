@@ -3,6 +3,7 @@ import { applyUserRules, postProcess, processImport, ruleFromCorrection } from "
 import { manualUpload } from "@/lib/integrations";
 import { getRepositories, type Repositories } from "@/lib/repositories";
 import { newId } from "@/lib/id";
+import { extractPdfLines, parsePdfLines, type ParseResult } from "@/lib/parsers";
 
 export interface ImportSummary {
   fileName: string;
@@ -21,8 +22,32 @@ export async function importStatement(
   accountId: string,
   opts: { creditCard?: boolean; repos?: Repositories } = {},
 ): Promise<ImportSummary> {
-  const repos = opts.repos ?? getRepositories();
   const parsed = manualUpload.importFile(fileName, content, accountId, opts.creditCard);
+  return importParsed(fileName, parsed, accountId, opts.repos);
+}
+
+/**
+ * Importa um PDF (fatura de cartão ou extrato). O texto é extraído aqui mesmo,
+ * no navegador; o arquivo não é enviado nem guardado.
+ */
+export async function importPdf(
+  fileName: string,
+  bytes: ArrayBuffer,
+  accountId: string,
+  opts: { creditCard?: boolean; password?: string; repos?: Repositories; today?: Date } = {},
+): Promise<ImportSummary> {
+  const pages = await extractPdfLines(bytes, opts.password);
+  const parsed = parsePdfLines(pages, { accountId, creditCard: opts.creditCard, today: opts.today });
+  return importParsed(fileName, parsed, accountId, opts.repos);
+}
+
+async function importParsed(
+  fileName: string,
+  parsed: ParseResult,
+  accountId: string,
+  reposOpt?: Repositories,
+): Promise<ImportSummary> {
+  const repos = reposOpt ?? getRepositories();
   const [existingKeys, userRules, settings] = await Promise.all([
     repos.transactions.dedupKeys(accountId),
     repos.rules.list(),

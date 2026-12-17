@@ -24,7 +24,7 @@ export default function TermsPage() {
 
       <h2>2. O que o app faz</h2>
       <ul>
-        <li>Lê extratos bancários e faturas de cartão que você mesmo envia (OFX, CSV e, futuramente, PDF);</li>
+        <li>Lê extratos bancários e faturas de cartão que você mesmo envia (OFX, CSV e PDF);</li>
         <li>Categoriza os lançamentos automaticamente e aprende com as correções que você faz;</li>
         <li>Mostra indicadores (receitas, despesas, taxa de poupança, 50/30/20), cronograma de contas, assinaturas e metas;</li>
         <li>Permite, se você autorizar, que o seu consultor financeiro acompanhe seus dados em modo somente leitura.</li>

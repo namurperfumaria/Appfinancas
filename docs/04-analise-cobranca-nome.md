@@ -24,7 +24,7 @@ Sem correção (esperado): "PAG*JoseDaSilva" fica "A classificar", porque é uma
 | Item do plano | Situação |
 |---|---|
 | Importar OFX/CSV, categorizar, dedup, painel, cronograma, assinaturas | Pronto |
-| Leitura de PDF (Nubank e Itaú) | Falta (só a interface) |
+| Leitura de PDF (faturas e extratos) | Feito em 17/12 (leitor genérico; validar com PDFs reais) |
 | Login e contas por cliente | Falta (banco Supabase já desenhado e testado) |
 | Modo consultor (painel com semáforo e relatório PDF) | Falta no app (existe no protótipo) |
 | Tela de metas | Falta (só reserva de emergência no painel) |

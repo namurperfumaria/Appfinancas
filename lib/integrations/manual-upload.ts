@@ -13,7 +13,7 @@ import type {
  */
 export class ManualUploadProvider implements BankDataProvider {
   readonly id = "manual" as const;
-  readonly displayName = "Upload de extrato (OFX/CSV)";
+  readonly displayName = "Upload de extrato (OFX/CSV/PDF)";
   readonly requiresBackend = false;
 
   isAvailable(): boolean {
