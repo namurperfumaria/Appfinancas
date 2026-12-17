@@ -325,6 +325,11 @@ export default function LancarPage() {
         </section>
       )}
 
+      <p className="sub mt">
+        <Icon name="spark" /> Dica: lance pela Siri ou por um ícone na tela de início, sem abrir o app.{" "}
+        <Link href="/configuracoes#atalho">Configurar atalho do iPhone</Link>
+      </p>
+
       {transactions.length === 0 && feitos.length === 0 && (
         <div className="card stack mt">
           <p className="muted">Quer ver como fica antes de começar?</p>

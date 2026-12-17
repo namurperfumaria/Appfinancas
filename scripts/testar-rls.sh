@@ -28,7 +28,10 @@ run "$TMP/sql/seed.sql"
 run "$TMP/sql/tests/pgcrypto-stub.sql"
 run "$TMP/sql/whatsapp.sql"
 run "$TMP/sql/whatsapp.sql"   # idempotência
+run "$TMP/sql/atalho.sql"
+run "$TMP/sql/atalho.sql"   # idempotência
 run "$TMP/sql/tests/grants.sql"
 "${PSQL[@]}" -d teste -c "select count(*) as categorias from public.categoria" -t | xargs echo "Categorias no seed:"
 "${PSQL[@]}" -d teste -o /dev/null -f "$TMP/sql/tests/rls.sql" 2>&1 | sed "s/^psql:[^ ]* NOTICE:  /  /"
 "${PSQL[@]}" -d teste -o /dev/null -f "$TMP/sql/tests/whatsapp.sql" 2>&1 | sed "s/^psql:[^ ]* NOTICE:  /  /"
+"${PSQL[@]}" -d teste -o /dev/null -f "$TMP/sql/tests/atalho.sql" 2>&1 | sed "s/^psql:[^ ]* NOTICE:  /  /"

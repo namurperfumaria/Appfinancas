@@ -49,6 +49,8 @@ export interface WaDeps {
   send(to: string, text: string): Promise<void>;
   now?: () => Date;
   appUrl?: string;
+  /** "atalho": atalho do iPhone/Siri (respostas curtas, sem link). Padrão: WhatsApp. */
+  canal?: "whatsapp" | "atalho";
 }
 
 const APP_URL_PADRAO = "https://nocentavo.vercel.app";
@@ -70,6 +72,22 @@ export const AJUDA = [
   "*RESUMO* mostra o mês.",
   "*DESFAZER* apaga o último lançamento.",
 ].join("\n");
+
+export const AJUDA_ATALHO = [
+  "Diga ou digite o gasto do jeito que falaria:",
+  "mercado 45,90 · uber 23 ontem · geladeira 1200 em 10x · academia 99 fixo",
+  "Entradas: recebi 3500 salário.",
+  "Diga resumo para ver o mês, ou desfazer para apagar o último.",
+].join("\n");
+
+/** Texto sem marcação do WhatsApp (*negrito*) nem emojis, para o atalho mostrar ou a Siri falar. */
+export function plainText(s: string): string {
+  return s
+    .replace(/\*/g, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+    .replace(/^ +/gm, "")
+    .trim();
+}
 
 function primeiroNome(nome: string | null | undefined): string {
   const n = (nome ?? "").trim().split(/\s+/)[0];
@@ -210,7 +228,8 @@ export async function handleMessage(msg: IncomingMessage, deps: WaDeps): Promise
 
   if (parsed.type === "vazio" || parsed.type === "ajuda") {
     const pn = primeiroNome(ctx0.nome);
-    return reply(parsed.type === "ajuda" && pn ? `Oi, ${pn}!\n\n${AJUDA}` : AJUDA);
+    const ajuda = deps.canal === "atalho" ? AJUDA_ATALHO : AJUDA;
+    return reply(parsed.type === "ajuda" && pn ? `Oi, ${pn}!\n\n${ajuda}` : ajuda);
   }
 
   if (parsed.type === "resumo") {
@@ -250,7 +269,7 @@ export async function handleMessage(msg: IncomingMessage, deps: WaDeps): Promise
   }
   // reenvio do mesmo webhook pela Meta: já lançado antes, não responde de novo
   if (algumOk && inseridosTotal === 0) return null;
-  if (algumOk) respostas.push("", "Errou? Mande *DESFAZER*. Ver tudo: " + `${appUrl}/transacoes`);
+  if (algumOk) respostas.push("", deps.canal === "atalho" ? "Errou? Use o atalho e diga desfazer." : "Errou? Mande *DESFAZER*. Ver tudo: " + `${appUrl}/transacoes`);
   if (!algumOk && parsed.itens.length === 1) respostas.push("", "Mande *AJUDA* para ver exemplos.");
   return reply(respostas.join("\n"));
 }

@@ -172,7 +172,13 @@ export function parseEntryLine(line: string, accounts: AccountRef[] = [], now = 
   } else {
     const milRe = /(?:r\$\s*)?(\d+(?:[.,]\d+)?)\s*mil\b/;
     const brlRe = /(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,3}(?:,\d{3})+\.\d{1,2}|\d+(?:[.,]\d{1,2})?)(?![\d/])/;
-    if ((m = cut(milRe))) {
+    // ditado da Siri: "45 reais e 90 centavos", "45 reais e 90", "45 e 90"
+    const ditadoRe = /(?:r\$\s*)?(\d+)\s*(?:(?:reais|real)\s*e\s*(\d{1,2})(?:\s*centavos?)?|e\s*(\d{1,2})\s*centavos?|e\s+(\d{2}))\b/;
+    if ((m = cut(ditadoRe))) {
+      const cents = Number(m[2] ?? m[3] ?? m[4]);
+      amount = Number(m[1]) + cents / 100;
+      amount = Math.round(amount * 100) / 100;
+    } else if ((m = cut(milRe))) {
       const v = parseAmount(m[1]) ?? Number(m[1].replace(",", "."));
       amount = Number.isFinite(v) ? Math.round(v * 1000 * 100) / 100 : null;
     } else if ((m = cut(brlRe))) {

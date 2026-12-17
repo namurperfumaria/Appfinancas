@@ -217,3 +217,26 @@ describe("handleMessage", () => {
     expect(await handleMessage({ id: "x", from: "5548900000001", type: "audio" }, deps)).toContain("só mensagens de texto");
   });
 });
+
+describe("ditado da Siri", () => {
+  it("valores falados", () => {
+    expect(e("mercado 45 reais e 90 centavos")).toMatchObject({ amount: 45.9, description: "Mercado" });
+    expect(e("mercado 45 e 90")).toMatchObject({ amount: 45.9, description: "Mercado" });
+    expect(e("uber 23 reais ontem")).toMatchObject({ amount: 23, description: "Uber", date: "2026-12-16" });
+    expect(e("farmácia R$37,50")).toMatchObject({ amount: 37.5, description: "Farmácia" });
+    expect(e("Padaria 8 e 5 centavos").amount).toBe(8.05);
+  });
+});
+
+describe("canal atalho", () => {
+  it("resposta sem link do WhatsApp e texto limpo", async () => {
+    const { deps } = fakeDeps();
+    deps.canal = "atalho";
+    const r = await handleMessage(msg("mercado 45,90"), deps);
+    expect(r).toContain("diga desfazer");
+    expect(r).not.toContain("http");
+    const { plainText } = await import("@/lib/whatsapp/handler");
+    expect(plainText(r!)).toMatch(/^Gasto: Mercado · R\$ 45,90/);
+    expect(await handleMessage(msg("ajuda"), deps)).toContain("Diga ou digite");
+  });
+});
