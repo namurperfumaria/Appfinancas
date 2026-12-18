@@ -72,9 +72,9 @@ function isoFromParts(y: number, m: number, d: number): string | null {
 }
 
 const STOP_INICIO = new Set(["no", "na", "nos", "nas", "em", "de", "do", "da", "dos", "das", "com", "um", "uma", "o", "a", "os", "as", "pra", "pro", "para", "por", "e", "foi", "r$", "reais", "real"]);
-const VERBOS = new Set(["gastei", "paguei", "comprei", "gasto", "gastos", "despesa", "compra", "recebi", "ganhei", "entrou", "caiu", "entrada", "recebimento", "lancar", "lanca", "lance", "anota", "anotar", "registra", "registrar"]);
+const VERBOS = new Set(["gastei", "paguei", "comprei", "gasto", "gastos", "despesa", "compra", "recebi", "ganhei", "entrou", "caiu", "entrada", "recebimento", "vendi", "receita", "lancar", "lanca", "lance", "anota", "anotar", "registra", "registrar"]);
 const MOEDA = new Set(["reais", "real", "conto", "contos", "pila", "pilas", "r$", "rs"]);
-const ENTRADA = /\b(recebi|ganhei|entrou|caiu|entrada|recebimento|salario|freela|reembolso|rendimento|dividendos?|pro-?labore)\b/;
+const ENTRADA = /\b(recebi|ganhei|entrou|caiu|entrada|recebimento|vendi|salario|13o|decimo terceiro|comissao|bonus|aluguel recebido|pix recebido|freela|reembolso|rendimento|dividendos?|pro-?labore)\b/;
 const SAIDA_FORTE = /\b(gastei|paguei|comprei)\b/;
 
 function cleanDescription(words: string[]): string {
@@ -110,7 +110,7 @@ export function parseEntryLine(line: string, accounts: AccountRef[] = [], now = 
     cut(/^\s*\+/);
   } else if (trimmed.startsWith("-")) {
     cut(/^\s*-/);
-  } else if (ENTRADA.test(f) && !SAIDA_FORTE.test(f)) {
+  } else if (/^\s*receita\b/.test(f) || (ENTRADA.test(f) && !SAIDA_FORTE.test(f))) {
     kind = "entrada";
   }
 

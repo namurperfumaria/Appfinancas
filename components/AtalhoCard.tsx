@@ -12,7 +12,7 @@ export function AtalhoCard({ userId }: { userId: string }) {
     <section className="card stack mt" id="atalho" aria-labelledby="atalho-h">
       <h2 id="atalho-h">Atalho do iPhone e Siri</h2>
       <p className="muted">
-        Lance sem abrir o app: diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale <strong>mercado 45 e 90</strong>. O gasto entra aqui na hora, já
+        Lance sem abrir o app: diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale <strong>mercado 45 e 90</strong> (ou <strong>recebi 3500 salário</strong>). Entra aqui na hora, já
         com categoria.
       </p>
 

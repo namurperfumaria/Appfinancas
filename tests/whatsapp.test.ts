@@ -51,6 +51,10 @@ describe("parseEntryLine", () => {
     expect(e("recebi 3500 salário")).toMatchObject({ kind: "entrada", amount: 3500, description: "Salário" });
     expect(e("+200 freela")).toMatchObject({ kind: "entrada", amount: 200, description: "Freela" });
     expect(e("salario 4.200,00")).toMatchObject({ kind: "entrada", amount: 4200 });
+    expect(e("receita 800 consultoria")).toMatchObject({ kind: "entrada", amount: 800 });
+    expect(e("vendi bolo 80")).toMatchObject({ kind: "entrada", amount: 80 });
+    expect(e("comissão 1200")).toMatchObject({ kind: "entrada", amount: 1200 });
+    expect(e("paguei receita federal 300")).toMatchObject({ kind: "saida", amount: 300 });
     expect(e("paguei salário da diarista 300")).toMatchObject({ kind: "saida", description: "Salário da diarista" });
     expect(e("1,5 mil bonus +").amount).toBe(1500);
   });

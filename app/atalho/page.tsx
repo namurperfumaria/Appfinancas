@@ -31,9 +31,9 @@ export default function AtalhoPage() {
       <section className="atalho-hero">
         <div className="atalho-hero-icone"><Icon name="mic" /></div>
         <div className="eyebrow">Novo</div>
-        <h1>Lance gastos falando</h1>
+        <h1>Lance gastos e receitas falando</h1>
         <p>
-          Diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale o gasto. Ele entra aqui na hora, já com a categoria. Sem abrir o app.
+          Diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale o gasto ou a receita. Entra aqui na hora, já com a categoria. Sem abrir o app.
         </p>
         <div className="atalho-exemplos" aria-label="Exemplos do que falar">
           <span>“mercado 45 e 90”</span>
@@ -148,6 +148,7 @@ export default function AtalhoPage() {
           <li><strong>Pela Siri:</strong> “E aí Siri, Lançar Gasto” → “farmácia 37 reais”.</li>
           <li><strong>Ícone na tela de início:</strong> no app Atalhos, segure o atalho &gt; Compartilhar &gt; <strong>Adicionar à Tela de Início</strong>.</li>
           <li><strong>Comandos:</strong> “resumo” mostra o mês; “desfazer” apaga o último lançamento.</li>
+          <li><strong>Receitas (entradas):</strong> use o mesmo atalho e comece com “recebi”, “receita” ou “+”: “recebi 3500 salário”, “receita 800 consultoria”, “+200 freela”.</li>
           <li><strong>Parcelado e fixo:</strong> “tênis 300 em 3x”, “academia 99 fixo”.</li>
         </ul>
       </Passo>

@@ -41,7 +41,7 @@ export function AtalhoBanner() {
       <div>
         <h2 id="atalho-banner-h">Lance gastos falando com a Siri</h2>
         <p>
-          Diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale <strong>“mercado 45 e 90”</strong>. O gasto entra aqui na hora, sem abrir o app.
+          Diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale <strong>“mercado 45 e 90”</strong> ou <strong>“recebi 3500 salário”</strong>. Entra aqui na hora, sem abrir o app.
         </p>
         <div className="row-wrap">
           <Link href="/atalho" className="btn btn-sm btn-ouro"><Icon name="mic" />Ativar em 5 minutos</Link>
