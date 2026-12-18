@@ -39,10 +39,17 @@ export function CategoryChip({ categoryId, onClick, title }: { categoryId: strin
 }
 
 /** Linha de transação (56 px): ícone da categoria · nome + detalhes · valor completo à direita. */
-export function TxRow({ categoryId, title, meta, value, valueClass = "" }: { categoryId: string; title: ReactNode; meta?: ReactNode; value: ReactNode; valueClass?: string }) {
+export function TxRow({ categoryId, title, meta, value, valueClass = "", onClick }: { categoryId: string; title: ReactNode; meta?: ReactNode; value: ReactNode; valueClass?: string; onClick?: () => void }) {
   const initial = typeof title === "string" ? title.trim().charAt(0).toUpperCase() : "•";
   return (
-    <div className="tx cat" style={catStyle(categoryId)}>
+    <div
+      className={`tx cat${onClick ? " tx-click" : ""}`}
+      style={catStyle(categoryId)}
+      onClick={onClick}
+      onKeyDown={onClick ? (e) => { if (e.key === "Enter" && e.target === e.currentTarget) onClick(); } : undefined}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+    >
       <div className="ic" aria-hidden>{initial}</div>
       <div style={{ minWidth: 0 }}>
         <div className="t">{title}</div>

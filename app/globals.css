@@ -520,3 +520,12 @@ button.chip[aria-pressed=true] { border-color: var(--cor-primaria); background: 
 .fatura-ic svg { width: 18px; height: 18px; }
 .fatura-row .t { font-weight: 600; }
 .fatura-row .v { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tx-click { cursor: pointer; border-radius: 10px; }
+.tx-click:active { background: var(--cor-superficie-2); }
+.input.busca { width: 100%; margin-bottom: 8px; }
+.filtros { margin-bottom: 12px; }
+.filtros summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--cor-primaria); padding: 6px 0; list-style: none; }
+.filtros summary::-webkit-details-marker { display: none; }
+.filtros summary::before { content: "▸ "; }
+.filtros[open] summary::before { content: "▾ "; }
+.filtros .card { margin-top: 8px; }

@@ -7,6 +7,7 @@ import { deleteEntry, editEntry, type SeriesScope } from "@/lib/services/manual"
 import { parseMoneyInput } from "@/lib/goals";
 import { CategorySelect } from "./CategorySelect";
 import { Icon } from "./Icons";
+import { CartaoBox, PagamentoBotoes, usePagamento } from "./Pagamento";
 
 const fmt = (n: number) => Math.abs(n).toFixed(2).replace(".", ",");
 
@@ -30,7 +31,8 @@ export function TxEditor({
   const [descricao, setDescricao] = useState(tx.description.replace(/\s\(\d+\/\d+\)$/, ""));
   const [categoria, setCategoria] = useState(tx.categoryId);
   const [data, setData] = useState(tx.date);
-  const [conta, setConta] = useState(tx.accountId);
+  const pg = usePagamento(accounts, tx.accountId);
+  const credito = kind === "saida" && pg.pagamento === "credito";
   const [scope, setScope] = useState<SeriesScope>("one");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [erro, setErro] = useState("");
@@ -41,6 +43,11 @@ export function TxEditor({
     setBusy(true);
     try {
       const amount = parseMoneyInput(valor);
+      const { id: conta, erro: e2 } = await pg.resolver(repos, credito);
+      if (!conta) {
+        setErro(e2 ?? "Escolha a conta.");
+        return;
+      }
       await editEntry(
         tx.id,
         {
@@ -96,14 +103,6 @@ export function TxEditor({
           Data
           <input type="date" value={data} onChange={(e) => setData(e.target.value)} />
         </label>
-        <label className="field">
-          Conta
-          <select value={conta} onChange={(e) => setConta(e.target.value)}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.nome}</option>
-            ))}
-          </select>
-        </label>
         {seriesCount > 1 && (
           <label className="field">
             Aplicar em
@@ -115,6 +114,18 @@ export function TxEditor({
           </label>
         )}
       </div>
+      {kind === "saida" && <PagamentoBotoes p={pg} />}
+      {credito && <CartaoBox p={pg} data={data} />}
+      {!credito && pg.contas.length > 1 && (
+        <label className="field">
+          Conta
+          <select value={pg.contaId} onChange={(e) => pg.setContaId(e.target.value)}>
+            {pg.contas.map((a) => (
+              <option key={a.id} value={a.id}>{a.nome}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {erro && <p className="neg small" role="alert">{erro}</p>}
       {confirmDelete ? (
         <div className="row-wrap">

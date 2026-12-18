@@ -87,11 +87,10 @@ export default function TransactionsPage() {
         </div>
       </div>
 
+      <input className="input busca" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: ifood, netflix…" aria-label="Buscar" />
+      <details className="filtros">
+        <summary>Filtros{accountId || categoryId || kind || allMonths ? " · ativos" : ""}</summary>
       <div className="card form-grid" style={{ marginBottom: 16 }}>
-        <label className="field">
-          Buscar
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ex.: ifood, netflix" />
-        </label>
         <label className="field">
           Conta
           <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
@@ -118,6 +117,7 @@ export default function TransactionsPage() {
           Todos os meses
         </label>
       </div>
+      </details>
 
       <div className="card">
         {filtered.length === 0 ? (
@@ -156,6 +156,7 @@ export default function TransactionsPage() {
                       }
                       value={formatSignedBRL(t.amount)}
                       valueClass={isNeutral(t.categoryId) ? "neutral" : t.amount > 0 ? "pos" : ""}
+                      onClick={readOnly ? undefined : () => setEditing(editing === t.id ? null : t.id)}
                     />
                     {editing === t.id && !readOnly && (
                       <TxEditor

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Account, Transaction } from "@/lib/domain/types";
+import type { Transaction } from "@/lib/domain/types";
 import { getSubcategoria } from "@/lib/categorization/taxonomy";
 import { ensureAccount } from "@/lib/services/finance";
 import { addManualEntry, deleteEntry, MAX_INSTALLMENTS, suggestCategory, todayISO, type ManualKind } from "@/lib/services/manual";
-import { formatBRL, formatDateShort, formatMonth, formatSignedBRL } from "@/lib/format/brl";
-import { cardDays, invoiceFor, isCard } from "@/lib/metrics/fatura";
+import { formatBRL, formatSignedBRL } from "@/lib/format/brl";
+import { isCard } from "@/lib/metrics/fatura";
+import { CartaoBox, PagamentoBotoes, usePagamento } from "@/components/Pagamento";
 import { parseMoneyInput } from "@/lib/goals";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DataLocationNote } from "@/components/DataLocationNote";
@@ -27,15 +28,10 @@ export default function LancarPage() {
   const [categoria, setCategoria] = useState("");
   const [categoriaTocada, setCategoriaTocada] = useState(false);
   const [data, setData] = useState(todayISO());
-  const [contaId, setContaId] = useState("");
   const [modo, setModo] = useState<Modo>("avista");
   const [parcelas, setParcelas] = useState(2);
   const [meses, setMeses] = useState(12);
   const [lembrar, setLembrar] = useState(true);
-  const [pagamento, setPagamento] = useState<"debito" | "credito">("debito");
-  const [cartaoId, setCartaoId] = useState("");
-  const [novoCartao, setNovoCartao] = useState({ nome: "", fecha: "", vence: "" });
-  const [editarDias, setEditarDias] = useState(false);
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState("");
   const [feitos, setFeitos] = useState<Transaction[][]>([]);
@@ -47,19 +43,9 @@ export default function LancarPage() {
     void ensureAccount({ id: "minha-conta", nome: "Minha conta", tipo: "corrente" }, repos).then(() => notifyDataChanged());
   }, [accounts, loading, readOnly, repos]);
 
-  const contas = useMemo(() => accounts.filter((a) => !isCard(a)), [accounts]);
-  const cartoes = useMemo(() => accounts.filter(isCard), [accounts]);
-  useEffect(() => {
-    if ((!contaId || !contas.some((a) => a.id === contaId)) && contas.length) setContaId(contas[0].id);
-    if (!loading && !cartaoId) setCartaoId(cartoes[0]?.id ?? "__novo__");
-  }, [loading, contas, cartoes, contaId, cartaoId]);
+  const pg = usePagamento(accounts);
+  const credito = kind === "saida" && pg.pagamento === "credito";
 
-  const credito = kind === "saida" && pagamento === "credito";
-  const cartao = cartoes.find((a) => a.id === cartaoId);
-  const diasCartao = cartaoId === "__novo__" || editarDias
-    ? { diaFechamento: Number(novoCartao.fecha) || undefined, diaVencimento: Number(novoCartao.vence) || undefined }
-    : cartao ?? {};
-  const fatura = credito && /^\d{4}-\d{2}-\d{2}$/.test(data) ? invoiceFor(data, diasCartao) : null;
   const sugestao = useMemo(
     () => suggestCategory(descricao, kind, { userRules: rules, holderName: settings.holderName }),
     [descricao, kind, rules, settings.holderName],
@@ -97,49 +83,14 @@ export default function LancarPage() {
     if (k === "entrada") setModo("avista");
   };
 
-  const dia = (v: string) => {
-    const n = Number(v);
-    return Number.isInteger(n) && n >= 1 && n <= 31 ? n : undefined;
-  };
-
-  /** Conta usada no lançamento: cartão escolhido (criando ou ajustando os dias) ou conta corrente. */
-  async function contaDoLancamento(): Promise<string | null> {
-    if (!credito) return contaId || null;
-    if (cartaoId === "__novo__") {
-      if (!novoCartao.nome.trim()) {
-        setErro("Dê um nome para o cartão (ex.: Nubank).");
-        return null;
-      }
-      const acc = await ensureAccount(
-        { nome: novoCartao.nome.trim(), tipo: "cartao", diaFechamento: dia(novoCartao.fecha), diaVencimento: dia(novoCartao.vence) },
-        repos,
-      );
-      setNovoCartao({ nome: "", fecha: "", vence: "" });
-      setCartaoId(acc.id);
-      return acc.id;
-    }
-    if (cartao && editarDias) {
-      const nova: Account = { ...cartao, diaFechamento: dia(novoCartao.fecha), diaVencimento: dia(novoCartao.vence) };
-      await repos.accounts.upsert(nova);
-      setEditarDias(false);
-    }
-    return cartao?.id ?? null;
-  }
-
-  function abrirDias() {
-    const d = cardDays(cartao ?? {});
-    setNovoCartao((c) => ({ ...c, fecha: String(d.fechamento), vence: String(d.vencimento) }));
-    setEditarDias(true);
-  }
-
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
     setErro("");
     setBusy(true);
     try {
-      const accId = await contaDoLancamento();
+      const { id: accId, erro: e2 } = await pg.resolver(repos, credito);
       if (!accId) {
-        if (!credito) setErro("Escolha a conta.");
+        setErro(e2 ?? "Escolha a conta.");
         return;
       }
       const txs = await addManualEntry(
@@ -220,57 +171,8 @@ export default function LancarPage() {
           </div>
         )}
 
-        {kind === "saida" && (
-          <div className="pay-grid" role="group" aria-label="Forma de pagamento">
-            <button type="button" className="pay-opt" aria-pressed={pagamento === "debito"} onClick={() => setPagamento("debito")}>
-              <Icon name="pix" /><span>Pix ou débito</span><small>sai agora</small>
-            </button>
-            <button type="button" className="pay-opt" aria-pressed={pagamento === "credito"} onClick={() => setPagamento("credito")}>
-              <Icon name="card" /><span>Crédito</span><small>paga na fatura</small>
-            </button>
-          </div>
-        )}
-
-        {credito && (
-          <div className="stack cartao-box">
-            <div className="chips" style={{ marginBottom: 0 }} aria-label="Cartão">
-              {cartoes.map((c) => (
-                <button key={c.id} type="button" className="pill chip" aria-pressed={cartaoId === c.id} onClick={() => { setCartaoId(c.id); setEditarDias(false); }}>
-                  <Icon name="card" />{c.nome}
-                </button>
-              ))}
-              <button type="button" className="pill chip" aria-pressed={cartaoId === "__novo__"} onClick={() => { setCartaoId("__novo__"); setEditarDias(false); }}>
-                <Icon name="plus" />Novo cartão
-              </button>
-            </div>
-            {cartaoId === "__novo__" && (
-              <label className="field">
-                Nome do cartão
-                <input value={novoCartao.nome} onChange={(e) => setNovoCartao({ ...novoCartao, nome: e.target.value })} placeholder="Nubank, Itaú…" />
-              </label>
-            )}
-            {(cartaoId === "__novo__" || editarDias) && (
-              <div className="form-grid dias-grid">
-                <label className="field">
-                  Fecha dia
-                  <input inputMode="numeric" placeholder="3" value={novoCartao.fecha} onChange={(e) => setNovoCartao({ ...novoCartao, fecha: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
-                </label>
-                <label className="field">
-                  Vence dia
-                  <input inputMode="numeric" placeholder="10" value={novoCartao.vence} onChange={(e) => setNovoCartao({ ...novoCartao, vence: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
-                </label>
-              </div>
-            )}
-            {fatura && (
-              <div className="fatura-info">
-                <span>Fatura de <strong>{formatMonth(fatura.month).split(" ")[0]}</strong> · vence {formatDateShort(fatura.due)}</span>
-                {cartao && cartaoId !== "__novo__" && !editarDias && (
-                  <button type="button" className="link-sm" onClick={abrirDias}>ajustar dias</button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
+        {kind === "saida" && <PagamentoBotoes p={pg} />}
+        {credito && <CartaoBox p={pg} data={data} />}
 
         {kind === "saida" && (
           <div className="seg seg-full" role="group" aria-label="Forma do gasto">
@@ -325,10 +227,10 @@ export default function LancarPage() {
           </label>
         )}
 
-        {!credito && contas.length > 1 && (
+        {!credito && pg.contas.length > 1 && (
           <div className="chips" style={{ marginBottom: 0 }} aria-label={kind === "saida" ? "Pago com" : "Recebido em"}>
-            {contas.map((c) => (
-              <button key={c.id} type="button" className="pill chip" aria-pressed={contaId === c.id} onClick={() => setContaId(c.id)}>
+            {pg.contas.map((c) => (
+              <button key={c.id} type="button" className="pill chip" aria-pressed={pg.contaId === c.id} onClick={() => pg.setContaId(c.id)}>
                 <Icon name="wallet" />{c.nome}
               </button>
             ))}
