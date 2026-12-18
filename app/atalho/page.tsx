@@ -33,12 +33,12 @@ export default function AtalhoPage() {
         <div className="eyebrow">Novo</div>
         <h1>Lance gastos e receitas falando</h1>
         <p>
-          Diga <strong>“E aí Siri, Lançar Gasto”</strong> e fale o gasto ou a receita. Entra aqui na hora, já com a categoria. Sem abrir o app.
+          “E aí Siri, <strong>Lançar Gasto</strong>” e fale. Entra na hora, sem abrir o app.
         </p>
         <div className="atalho-exemplos" aria-label="Exemplos do que falar">
           <span>“mercado 45 e 90”</span>
           <span>“uber 23 ontem”</span>
-          <span>“geladeira 1200 em 10x”</span>
+          <span>“tênis 300 no crédito em 3x”</span>
           <span>“recebi 3500 salário”</span>
         </div>
         <p className="atalho-hero-sub">Configure uma vez só, em uns 5 minutos. Siga os passos abaixo, na ordem.</p>
@@ -149,6 +149,7 @@ export default function AtalhoPage() {
           <li><strong>Ícone na tela de início:</strong> no app Atalhos, segure o atalho &gt; Compartilhar &gt; <strong>Adicionar à Tela de Início</strong>.</li>
           <li><strong>Comandos:</strong> “resumo” mostra o mês; “desfazer” apaga o último lançamento.</li>
           <li><strong>Receitas (entradas):</strong> use o mesmo atalho e comece com “recebi”, “receita” ou “+”: “recebi 3500 salário”, “receita 800 consultoria”, “+200 freela”.</li>
+          <li><strong>Cartão de crédito:</strong> fale “no crédito” ou o nome do cartão: “mercado 120 no nubank”. Vai para a fatura certa.</li>
           <li><strong>Parcelado e fixo:</strong> “tênis 300 em 3x”, “academia 99 fixo”.</li>
         </ul>
       </Passo>

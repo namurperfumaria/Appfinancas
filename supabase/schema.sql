@@ -99,6 +99,9 @@ create table if not exists public.conta (
   criado_em timestamptz not null default now()
 );
 create index if not exists conta_usuario_idx on public.conta (usuario_id);
+-- cartão de crédito: dias de fechamento e vencimento da fatura
+alter table public.conta add column if not exists dia_fechamento smallint check (dia_fechamento between 1 and 31);
+alter table public.conta add column if not exists dia_vencimento smallint check (dia_vencimento between 1 and 31);
 
 -- ---------------------------------------------------------------------------
 -- categoria (taxonomia global; espelha docs/categorias.json)

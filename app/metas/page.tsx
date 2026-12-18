@@ -90,7 +90,6 @@ export default function GoalsPage() {
         <div>
           <div className="eyebrow">Metas</div>
           <h1>{readOnly ? "Metas do cliente" : "Suas metas"}</h1>
-          <p className="muted">Primeiro a reserva de emergência; depois os objetivos, com o aporte mensal que cada um pede.</p>
         </div>
         {!readOnly && (
           <button type="button" className="btn btn-p btn-sm" onClick={() => setEditing("new")}>
@@ -150,7 +149,7 @@ export default function GoalsPage() {
               <p className="muted">O cliente ainda não cadastrou metas.</p>
             ) : (
               <>
-                <p className="muted">Viagem, entrada do carro, quitar um empréstimo… Defina o valor e o prazo e o app calcula quanto guardar por mês.</p>
+                <p className="muted">Viagem, carro, quitar dívida… Defina valor e prazo.</p>
                 <div className="row-wrap"><button type="button" className="btn btn-p" onClick={() => setEditing("new")}><Icon name="plus" />Criar primeira meta</button></div>
               </>
             )}
@@ -261,7 +260,7 @@ function ReserveCard({ plan, manualBalance, accountsBalance, hasData, readOnly }
       )}
       {!hasData && !readOnly && (
         <p className="sub" style={{ marginTop: 12 }}>
-          O custo de vida vem da média das despesas dos últimos 6 meses. <Link href="/lancar">Lance seus gastos</Link> para calcular.
+          <Link href="/lancar">Lance seus gastos</Link> para calcular.
         </p>
       )}
     </section>

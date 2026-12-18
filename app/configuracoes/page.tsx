@@ -97,7 +97,7 @@ export default function ConfiguracoesPage() {
 
       <section className="card stack mt" aria-labelledby="consultor-h">
         <h2 id="consultor-h">Consultor financeiro</h2>
-        <p className="muted">Autorize seu consultor a ver seus dados (somente leitura), revogue quando quiser e veja cada acesso.</p>
+        <p className="muted">Seu consultor vê seus dados, sem poder alterar. Revogue quando quiser.</p>
         <div className="row-wrap">
           <Link href="/configuracoes/consultor" className="btn btn-s"><Icon name="shield" />Gerenciar acesso do consultor</Link>
         </div>

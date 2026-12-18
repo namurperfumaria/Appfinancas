@@ -77,9 +77,8 @@ export default function TransactionsPage() {
           <div className="eyebrow">Transações</div>
           <h1>Seus lançamentos</h1>
           <p className="muted">
-            <span className="num">{filtered.length}</span> lançamento(s) · entradas <span className="pos num">{formatBRL(totals.inflow)}</span> ·
-            saídas <span className="num">{formatBRL(-totals.outflow)}</span>{" "}
-            <span className="sub">(sem transferências e fatura)</span>
+            <span className="num">{filtered.length}</span> · entradas <span className="pos num">{formatBRL(totals.inflow)}</span> ·
+            saídas <span className="num">{formatBRL(-totals.outflow)}</span>
           </p>
         </div>
         <div className="head-actions">

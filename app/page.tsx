@@ -27,6 +27,7 @@ import {
   summarizeMonth,
 } from "@/lib/metrics";
 import { emergencyReservePlan } from "@/lib/goals";
+import { invoices, nextInvoices } from "@/lib/metrics/fatura";
 import {
   formatBRL,
   formatBRLCompact,
@@ -88,6 +89,7 @@ export default function DashboardPage() {
       monthCount: monthTx.length,
       pendingMonth: monthTx.filter((t) => t.categorySource === "fallback" || isUnclassified(t.categoryId)).length,
       recent: monthTx.slice(0, 7),
+      faturas: nextInvoices(invoices(transactions, accounts, todayIso())),
     };
   }, [transactions, accounts, settings, months, month]);
 
@@ -109,7 +111,7 @@ export default function DashboardPage() {
       <AtalhoBanner />
       <div className="card empty stack">
         <h1>Bem-vindo ao No Centavo</h1>
-        <p className="muted">Anote seus gastos e entradas do dia a dia e veja para onde vai o seu dinheiro. Comece pelo salário e pelos gastos fixos (aluguel, escola, contas).</p>
+        <p className="muted">Anote gastos e entradas e veja para onde vai seu dinheiro.</p>
         <div className="row-wrap">
           <Link href="/lancar" className="btn btn-p"><Icon name="plus" />Lançar primeiro gasto</Link>
           <SampleDataButton />
@@ -151,7 +153,6 @@ export default function DashboardPage() {
           <Icon name="alert" />
           <div>
             <strong>{m.pendingMonth} lançamento{m.pendingMonth > 1 ? "s" : ""} a classificar em {formatMonth(month)}</strong>
-            <p>{readOnly ? "O cliente ainda precisa confirmar essas categorias." : "Confirme as categorias para fechar o mês e deixar o painel preciso."}</p>
           </div>
           {!readOnly && <Link href="/revisao" className="btn btn-s btn-sm">Revisar agora</Link>}
         </div>
@@ -163,7 +164,6 @@ export default function DashboardPage() {
           label="Saldo do mês"
           value={formatBRLCompact(s.cashFlow)}
           title={formatBRL(s.cashFlow)}
-          delta={<span className="sub">Receitas − despesas</span>}
         />
         <Kpi
           label="Receitas"
@@ -187,7 +187,7 @@ export default function DashboardPage() {
           delta={
             <>
               {expenseDelta !== null && <span className="muted">{formatDelta(expenseDelta)}</span>}
-              <span className="sub">{p.daysRemaining > 0 ? `Projeção: ${formatBRLCompact(p.projected)}` : "Sem fatura, transferências e aportes"}</span>
+              {p.daysRemaining > 0 && <span className="sub">Projeção: {formatBRLCompact(p.projected)}</span>}
             </>
           }
         />
@@ -204,6 +204,25 @@ export default function DashboardPage() {
         />
       </section>
 
+      {m.faturas.length > 0 && (
+        <div className="card mt">
+          <div className="card-h">
+            <h2>Faturas do cartão</h2>
+            <span className="num" style={{ fontWeight: 600 }}>{formatBRLCompact(m.faturas.reduce((a, f) => a + f.total, 0))}</span>
+          </div>
+          {m.faturas.map((f) => (
+            <div key={`${f.accountId}-${f.month}`} className="fatura-row">
+              <span className="fatura-ic"><Icon name="card" /></span>
+              <div style={{ minWidth: 0 }}>
+                <div className="t ellipsis">{f.nome}</div>
+                <div className="sub">vence {formatDateShort(f.due)} · {f.status === "aberta" ? "aberta" : "fechada"}</div>
+              </div>
+              <span className="v">{formatBRL(f.total)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="grid g3 mt">
         <div className="stack">
           <div className="card">
@@ -213,13 +232,12 @@ export default function DashboardPage() {
             </div>
             <div className="grid g2" style={{ gap: 12 }}>
               <div>
-                <div className="sub">Despesas previstas no fim do mês</div>
+                <div className="sub">Gasto previsto</div>
                 <div className="stat">{formatBRLCompact(p.projected)}</div>
               </div>
               <div>
                 <div className="sub">Sobra para investir</div>
                 <div className={`stat ${s.available < 0 ? "neg" : ""}`}>{formatBRLCompact(s.available)}</div>
-                <div className="sub">Aportes no mês: {formatBRLCompact(s.investments)}</div>
               </div>
             </div>
             <div style={{ marginTop: 14 }}>
@@ -269,7 +287,7 @@ export default function DashboardPage() {
             )}
           </div>
           {m.subscriptions.length === 0 && m.fixed.length === 0 ? (
-            <p className="muted">Nenhuma recorrência detectada ainda (aparece com 2+ meses de lançamentos ou com gastos fixos).</p>
+            <p className="muted">Nada recorrente ainda.</p>
           ) : (
             <>
               {m.subscriptions.filter((x) => x.priceIncrease).slice(0, 2).map((x) => (
@@ -277,13 +295,9 @@ export default function DashboardPage() {
                   <Icon name="alert" />
                   <div>
                     <strong>{x.merchant} subiu {formatPercent(x.priceIncrease)}</strong>
-                    <p>A última cobrança veio mais cara que a média anterior.</p>
                   </div>
                 </div>
               ))}
-              {subsMonthly > 0 && (
-                <p className="sub">Assinaturas somam {formatBRL(subsMonthly * 12)} por ano.</p>
-              )}
               <div>
                 {[...m.subscriptions, ...m.fixed].slice(0, 8).map((x) => (
                   <TxRow

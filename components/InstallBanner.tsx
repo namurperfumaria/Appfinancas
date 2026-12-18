@@ -80,18 +80,18 @@ export function InstallBanner() {
     <aside className="install-banner" aria-label="Instalar o No Centavo">
       <img src="/icons/icon-192.png" alt="" width={44} height={44} className="install-icon" />
       <div className="install-text">
-        <strong>Tenha o No Centavo na tela de início</strong>
+        <strong>Instale o app</strong>
         {platform === "ios-safari" && (
           <span>
-            Toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.
+            <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>
           </span>
         )}
         {platform === "ios-outro" && (
           <span>
-            No iPhone, abra este endereço no <b>Safari</b> para adicionar à tela de início.
+            Abra no <b>Safari</b> para instalar.
           </span>
         )}
-        {platform === "prompt" && <span>Abre como um aplicativo, em tela cheia e com um toque.</span>}
+        {platform === "prompt" && <span>Abre em tela cheia, com um toque.</span>}
       </div>
       <div className="install-actions">
         {platform === "prompt" && (

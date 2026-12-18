@@ -49,6 +49,8 @@ export interface ContaRow {
   tipo: TipoConta;
   saldo: number | string | null;
   eh_reserva: boolean;
+  dia_fechamento?: number | null;
+  dia_vencimento?: number | null;
 }
 
 export interface TransacaoRow {
@@ -119,6 +121,8 @@ export function accountToRow(a: Account, ownerId: string): ContaRow {
     tipo: a.tipo,
     saldo: a.saldo ?? null,
     eh_reserva: Boolean(a.ehReserva),
+    dia_fechamento: a.diaFechamento ?? null,
+    dia_vencimento: a.diaVencimento ?? null,
   };
 }
 
@@ -128,6 +132,8 @@ export function rowToAccount(r: ContaRow): Account {
   const saldo = num(r.saldo);
   if (saldo !== undefined) a.saldo = saldo;
   if (r.eh_reserva) a.ehReserva = true;
+  if (r.dia_fechamento) a.diaFechamento = r.dia_fechamento;
+  if (r.dia_vencimento) a.diaVencimento = r.dia_vencimento;
   return a;
 }
 
@@ -444,7 +450,7 @@ export class SupabaseTransactionRepository extends Base implements TransactionRe
   }
 }
 
-const CONTA_COLS = "id,usuario_id,nome,banco,tipo,saldo,eh_reserva";
+const CONTA_COLS = "id,usuario_id,nome,banco,tipo,saldo,eh_reserva,dia_fechamento,dia_vencimento";
 
 export class SupabaseAccountRepository extends Base implements AccountRepository {
   async list() {

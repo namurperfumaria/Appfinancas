@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Account, Settings, Transaction, UserRule } from "@/lib/domain/types";
 import { useRepositoriesContext } from "./RepositoriesContext";
+import { invoiceFor, isCard } from "@/lib/metrics/fatura";
 
 const CHANGED = "appfinancas:changed";
 const MONTH_KEY = "appfinancas:month";
@@ -76,10 +77,17 @@ export function useFinanceData(): FinanceData {
     };
   }, [reload]);
 
-  const months = useMemo(
-    () => [...new Set(transactions.map((t) => t.date.slice(0, 7)))].sort(),
-    [transactions],
-  );
+  // meses com lançamentos + meses em que vence fatura de cartão (compra de dezembro que vence em janeiro)
+  const months = useMemo(() => {
+    const cards = new Map(accounts.filter(isCard).map((a) => [a.id, a]));
+    const set = new Set<string>();
+    for (const t of transactions) {
+      set.add(t.date.slice(0, 7));
+      const c = cards.get(t.accountId);
+      if (c) set.add(invoiceFor(t.date, c).month);
+    }
+    return [...set].sort();
+  }, [transactions, accounts]);
 
   // mês padrão: o salvo, senão o mais recente com dados, senão o atual
   useEffect(() => {

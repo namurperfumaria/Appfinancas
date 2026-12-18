@@ -203,7 +203,7 @@ function addDays(iso: string, days: number): string {
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Escolhe a conta do lançamento: nome citado > cartão citado > nenhuma (o banco usa a conta corrente). */
+/** Escolhe a conta do lançamento: nome citado > primeiro cartão (se falou crédito/cartão) > nenhuma (o banco usa a conta corrente). */
 export function pickAccount(hint: ParsedEntry["accountHint"], accounts: AccountRef[]): AccountRef | undefined {
   if (!hint) return undefined;
   if (hint.texto) {
@@ -213,7 +213,7 @@ export function pickAccount(hint: ParsedEntry["accountHint"], accounts: AccountR
   }
   if (hint.cartao) {
     const cards = accounts.filter((a) => a.tipo === "cartao");
-    return cards.length === 1 ? cards[0] : undefined;
+    return cards[0]; // "no crédito" sem nome: o primeiro cartão cadastrado
   }
   return undefined;
 }

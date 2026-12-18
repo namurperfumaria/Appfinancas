@@ -66,7 +66,6 @@ export default function ReviewPage() {
         <div>
           <div className="eyebrow">Revisão</div>
           <h1>Revisar categorias</h1>
-          <p className="muted">Ordenadas pelo maior valor. Marque “lembrar” e o app aprende com o estabelecimento.</p>
         </div>
         <div className="head-actions">
           <div className="seg" role="group" aria-label="O que revisar">

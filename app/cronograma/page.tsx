@@ -9,6 +9,8 @@ import { MonthPicker } from "@/components/MonthPicker";
 import { CategoryChip, Kpi, TxRow } from "@/components/ui";
 import { useFinanceData } from "@/components/useFinanceData";
 import { DataError } from "@/components/DataError";
+import { Icon } from "@/components/Icons";
+import { invoices, invoicesDueIn } from "@/lib/metrics/fatura";
 
 const WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -23,7 +25,7 @@ function todayIso() {
 }
 
 export default function SchedulePage() {
-  const { loading, error, transactions, months, month, setMonth } = useFinanceData();
+  const { loading, error, transactions, accounts, months, month, setMonth } = useFinanceData();
   const [selected, setSelected] = useState<string | null>(null);
   const today = todayIso();
 
@@ -46,8 +48,10 @@ export default function SchedulePage() {
     const totalExpenses = [...daily.values()].reduce((s, d) => s + d.expenses, 0);
     const predictedOut = -predicted.filter((p) => p.rec.averageAmount < 0).reduce((s, p) => s + p.rec.averageAmount, 0);
     const predictedIn = predicted.filter((p) => p.rec.averageAmount > 0).reduce((s, p) => s + p.rec.averageAmount, 0);
-    return { days, firstWeekday, daily, monthTx, predicted, maxExpense, totalExpenses, predictedOut, predictedIn };
-  }, [transactions, month]);
+    const faturas = invoicesDueIn(invoices(transactions, accounts, today), month);
+    const faturasTotal = faturas.reduce((s, f) => s + f.total, 0);
+    return { days, firstWeekday, daily, monthTx, predicted, maxExpense, totalExpenses, predictedOut, predictedIn, faturas, faturasTotal };
+  }, [transactions, accounts, month, today]);
 
   if (loading) return <p className="muted">Carregando…</p>;
   if (error) return <DataError message={error} />;
@@ -58,6 +62,7 @@ export default function SchedulePage() {
   ];
   const dayTx = selected ? data.monthTx.filter((t) => t.date === selected) : [];
   const dayPred = selected ? data.predicted.filter((p) => p.date === selected) : [];
+  const dayFat = selected ? data.faturas.filter((f) => f.due === selected) : [];
   const dayTotal = dayTx.reduce((s, t) => s + (t.amount < 0 && !isNeutral(t.categoryId) ? -t.amount : 0), 0);
   const outCount = data.predicted.filter((p) => p.rec.averageAmount < 0).length;
   const title = formatMonth(month);
@@ -68,18 +73,25 @@ export default function SchedulePage() {
         <div>
           <div className="eyebrow">Cronograma</div>
           <h1>{title.charAt(0).toUpperCase() + title.slice(1)}</h1>
-          <p className="muted">Gastos por dia, contas recorrentes a vencer e entradas previstas.</p>
         </div>
         <MonthPicker months={months} value={month} onChange={(m) => { setMonth(m); setSelected(null); }} />
       </div>
 
-      <section className="grid g3k" aria-label="Resumo do mês">
-        <Kpi label="Despesas realizadas" value={formatBRLCompact(data.totalExpenses)} title={formatBRL(data.totalExpenses)} />
+      <section className={`grid ${data.faturas.length ? "g4" : "g3k"}`} aria-label="Resumo do mês">
+        <Kpi label="Gastos" value={formatBRLCompact(data.totalExpenses)} title={formatBRL(data.totalExpenses)} />
+        {data.faturas.length > 0 && (
+          <Kpi
+            label="Faturas"
+            value={formatBRLCompact(data.faturasTotal)}
+            title={formatBRL(data.faturasTotal)}
+            delta={<span className="sub">{data.faturas.length} cartão{data.faturas.length > 1 ? "ões" : ""}</span>}
+          />
+        )}
         <Kpi
           label="Contas a vencer"
           value={formatBRLCompact(data.predictedOut)}
           title={formatBRL(data.predictedOut)}
-          delta={<span className="sub">{outCount} conta(s) recorrente(s)</span>}
+          delta={outCount > 0 ? <span className="sub">{outCount} conta{outCount > 1 ? "s" : ""}</span> : undefined}
         />
         <Kpi label="Entradas previstas" value={formatBRLCompact(data.predictedIn)} title={formatBRL(data.predictedIn)} valueClass={data.predictedIn > 0 ? "pos" : ""} />
       </section>
@@ -95,6 +107,7 @@ export default function SchedulePage() {
               const d = data.daily.get(date);
               const preds = data.predicted.filter((p) => p.date === date);
               const predOut = -preds.filter((p) => p.rec.averageAmount < 0).reduce((s, p) => s + p.rec.averageAmount, 0);
+              const fat = data.faturas.filter((f) => f.due === date).reduce((s, f) => s + f.total, 0);
               const ratio = d?.expenses ? d.expenses / data.maxExpense : 0;
               const heat = ratio > 0.66 ? "heat3" : ratio > 0.33 ? "heat2" : ratio > 0 ? "heat1" : "";
               const label = [
@@ -102,6 +115,7 @@ export default function SchedulePage() {
                 d?.expenses ? `gastos ${formatBRL(d.expenses)}` : null,
                 d?.income ? `entradas ${formatBRL(d.income)}` : null,
                 preds.length ? `${preds.length} previsto(s)` : null,
+                fat ? `fatura ${formatBRL(fat)}` : null,
               ].filter(Boolean).join(", ");
               return (
                 <button
@@ -118,6 +132,7 @@ export default function SchedulePage() {
                   {d && d.income > 0 && <span className="v pos">+{formatCompactNumber(d.income)}</span>}
                   {predOut > 0 && !(d && d.expenses > 0) && <span className="v prev">{formatCompactNumber(predOut)}</span>}
                   <span className="marks" aria-hidden>
+                    {fat > 0 && <i style={{ background: "var(--cor-acento)" }} />}
                     {predOut > 0 && <i style={{ background: "var(--cor-atencao)" }} />}
                     {((d && d.income > 0) || preds.some((p) => p.rec.averageAmount > 0)) && <i style={{ background: "var(--cor-positivo)" }} />}
                   </span>
@@ -126,9 +141,9 @@ export default function SchedulePage() {
             })}
           </div>
           <div className="legend-inline" style={{ marginTop: 12 }}>
-            <span className="sub"><span className="dot" style={{ background: "var(--cor-atencao)" }} /> Conta a vencer</span>
+            <span className="sub"><span className="dot" style={{ background: "var(--cor-acento)" }} /> Fatura</span>
+            <span className="sub"><span className="dot" style={{ background: "var(--cor-atencao)" }} /> Conta</span>
             <span className="sub"><span className="dot" style={{ background: "var(--cor-positivo)" }} /> Entrada</span>
-            <span className="sub">Fundo mais escuro = mais gasto no dia</span>
           </div>
         </div>
 
@@ -139,7 +154,14 @@ export default function SchedulePage() {
                 <h2>{formatDayHeader(selected)}</h2>
                 <span className="num" style={{ fontWeight: 600 }}>{formatBRLCompact(dayTotal)}</span>
               </div>
-              {dayTx.length + dayPred.length === 0 ? (
+              {dayFat.map((f) => (
+                <div key={f.accountId} className="fatura-row">
+                  <span className="fatura-ic"><Icon name="card" /></span>
+                  <div className="t ellipsis">Fatura {f.nome}</div>
+                  <span className="v">{formatBRL(f.total)}</span>
+                </div>
+              ))}
+              {dayTx.length + dayPred.length + dayFat.length === 0 ? (
                 <p className="muted" style={{ margin: 0 }}>Nenhum lançamento neste dia.</p>
               ) : (
                 <>
@@ -168,13 +190,31 @@ export default function SchedulePage() {
             </div>
           )}
 
+          {data.faturas.length > 0 && (
+            <div className="card">
+              <div className="card-h">
+                <h2>Faturas do mês</h2>
+              </div>
+              {data.faturas.map((f) => (
+                <div key={f.accountId} className="fatura-row">
+                  <span className="fatura-ic"><Icon name="card" /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="t ellipsis">{f.nome}</div>
+                    <div className="sub">vence {formatDateShort(f.due)}</div>
+                  </div>
+                  <span className="v">{formatBRL(f.total)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="card">
             <div className="card-h">
               <h2>Previstos no mês</h2>
               <span className="sub">valor médio</span>
             </div>
             {data.predicted.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>Nenhuma conta recorrente pendente neste mês.</p>
+              <p className="muted" style={{ margin: 0 }}>Nada pendente.</p>
             ) : (
               data.predicted.map((p) => (
                 <TxRow

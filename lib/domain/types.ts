@@ -39,6 +39,10 @@ export interface Account {
   saldo?: number;
   /** Se true, o saldo conta como reserva de emergência. */
   ehReserva?: boolean;
+  /** Cartão de crédito: dia em que a fatura fecha (1–31). Padrão: 7 dias antes do vencimento. */
+  diaFechamento?: number;
+  /** Cartão de crédito: dia do vencimento da fatura (1–31). */
+  diaVencimento?: number;
 }
 
 export interface Transaction extends ParsedTransaction {

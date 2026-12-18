@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { TipoConta, Transaction } from "@/lib/domain/types";
+import type { Account, Transaction } from "@/lib/domain/types";
 import { getSubcategoria } from "@/lib/categorization/taxonomy";
 import { ensureAccount } from "@/lib/services/finance";
 import { addManualEntry, deleteEntry, MAX_INSTALLMENTS, suggestCategory, todayISO, type ManualKind } from "@/lib/services/manual";
-import { formatBRL, formatSignedBRL } from "@/lib/format/brl";
+import { formatBRL, formatDateShort, formatMonth, formatSignedBRL } from "@/lib/format/brl";
+import { cardDays, invoiceFor, isCard } from "@/lib/metrics/fatura";
 import { parseMoneyInput } from "@/lib/goals";
 import { CategorySelect } from "@/components/CategorySelect";
 import { DataLocationNote } from "@/components/DataLocationNote";
@@ -14,13 +15,6 @@ import { Icon } from "@/components/Icons";
 import { SampleDataButton } from "@/components/SampleDataButton";
 import { notifyDataChanged, useFinanceData } from "@/components/useFinanceData";
 import { useRepositoriesContext } from "@/components/RepositoriesContext";
-
-const TIPO_LABEL: Record<TipoConta, string> = {
-  corrente: "Conta / dinheiro",
-  cartao: "Cartão de crédito",
-  investimento: "Investimento",
-  reserva: "Reserva de emergência",
-};
 
 type Modo = "avista" | "parcelado" | "fixo";
 
@@ -38,8 +32,10 @@ export default function LancarPage() {
   const [parcelas, setParcelas] = useState(2);
   const [meses, setMeses] = useState(12);
   const [lembrar, setLembrar] = useState(true);
-  const [novaConta, setNovaConta] = useState("");
-  const [novoTipo, setNovoTipo] = useState<TipoConta>("cartao");
+  const [pagamento, setPagamento] = useState<"debito" | "credito">("debito");
+  const [cartaoId, setCartaoId] = useState("");
+  const [novoCartao, setNovoCartao] = useState({ nome: "", fecha: "", vence: "" });
+  const [editarDias, setEditarDias] = useState(false);
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState("");
   const [feitos, setFeitos] = useState<Transaction[][]>([]);
@@ -47,22 +43,29 @@ export default function LancarPage() {
 
   // primeira vez: cria a conta padrão para o cliente não precisar pensar nisso
   useEffect(() => {
-    if (readOnly || loading || accounts.length) return;
+    if (readOnly || loading || accounts.some((a) => !isCard(a))) return;
     void ensureAccount({ id: "minha-conta", nome: "Minha conta", tipo: "corrente" }, repos).then(() => notifyDataChanged());
-  }, [accounts.length, loading, readOnly, repos]);
+  }, [accounts, loading, readOnly, repos]);
 
+  const contas = useMemo(() => accounts.filter((a) => !isCard(a)), [accounts]);
+  const cartoes = useMemo(() => accounts.filter(isCard), [accounts]);
   useEffect(() => {
-    if ((!contaId || !accounts.some((a) => a.id === contaId)) && accounts.length) setContaId(accounts[0].id);
-  }, [accounts, contaId]);
+    if ((!contaId || !contas.some((a) => a.id === contaId)) && contas.length) setContaId(contas[0].id);
+    if (!loading && !cartaoId) setCartaoId(cartoes[0]?.id ?? "__novo__");
+  }, [loading, contas, cartoes, contaId, cartaoId]);
 
-  const conta = accounts.find((a) => a.id === contaId);
+  const credito = kind === "saida" && pagamento === "credito";
+  const cartao = cartoes.find((a) => a.id === cartaoId);
+  const diasCartao = cartaoId === "__novo__" || editarDias
+    ? { diaFechamento: Number(novoCartao.fecha) || undefined, diaVencimento: Number(novoCartao.vence) || undefined }
+    : cartao ?? {};
+  const fatura = credito && /^\d{4}-\d{2}-\d{2}$/.test(data) ? invoiceFor(data, diasCartao) : null;
   const sugestao = useMemo(
     () => suggestCategory(descricao, kind, { userRules: rules, holderName: settings.holderName }),
     [descricao, kind, rules, settings.holderName],
   );
   const categoriaFinal = categoriaTocada && categoria ? categoria : sugestao.categoryId;
   const valorNum = parseMoneyInput(valor);
-  const parcelaValor = modo === "parcelado" && Number.isFinite(valorNum) && valorNum > 0 ? valorNum / parcelas : null;
 
   // atalhos: descrições que o cliente já usou, mais recentes primeiro
   const recentes = useMemo(() => {
@@ -94,16 +97,39 @@ export default function LancarPage() {
     if (k === "entrada") setModo("avista");
   };
 
-  async function criarConta(): Promise<string | null> {
-    if (!novaConta.trim()) {
-      setErro("Dê um nome para a conta ou cartão.");
-      return null;
+  const dia = (v: string) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 1 && n <= 31 ? n : undefined;
+  };
+
+  /** Conta usada no lançamento: cartão escolhido (criando ou ajustando os dias) ou conta corrente. */
+  async function contaDoLancamento(): Promise<string | null> {
+    if (!credito) return contaId || null;
+    if (cartaoId === "__novo__") {
+      if (!novoCartao.nome.trim()) {
+        setErro("Dê um nome para o cartão (ex.: Nubank).");
+        return null;
+      }
+      const acc = await ensureAccount(
+        { nome: novoCartao.nome.trim(), tipo: "cartao", diaFechamento: dia(novoCartao.fecha), diaVencimento: dia(novoCartao.vence) },
+        repos,
+      );
+      setNovoCartao({ nome: "", fecha: "", vence: "" });
+      setCartaoId(acc.id);
+      return acc.id;
     }
-    const acc = await ensureAccount({ nome: novaConta.trim(), tipo: novoTipo }, repos);
-    setNovaConta("");
-    setContaId(acc.id);
-    notifyDataChanged();
-    return acc.id;
+    if (cartao && editarDias) {
+      const nova: Account = { ...cartao, diaFechamento: dia(novoCartao.fecha), diaVencimento: dia(novoCartao.vence) };
+      await repos.accounts.upsert(nova);
+      setEditarDias(false);
+    }
+    return cartao?.id ?? null;
+  }
+
+  function abrirDias() {
+    const d = cardDays(cartao ?? {});
+    setNovoCartao((c) => ({ ...c, fecha: String(d.fechamento), vence: String(d.vencimento) }));
+    setEditarDias(true);
   }
 
   async function salvar(e: React.FormEvent) {
@@ -111,8 +137,11 @@ export default function LancarPage() {
     setErro("");
     setBusy(true);
     try {
-      const accId = contaId === "__nova__" ? await criarConta() : contaId;
-      if (!accId) return;
+      const accId = await contaDoLancamento();
+      if (!accId) {
+        if (!credito) setErro("Escolha a conta.");
+        return;
+      }
       const txs = await addManualEntry(
         {
           kind,
@@ -152,31 +181,24 @@ export default function LancarPage() {
 
   return (
     <div className="narrow">
-      <div className="head">
-        <div>
-          <div className="eyebrow">Lançar</div>
-          <h1>Novo lançamento</h1>
-          <p className="muted">Anote cada gasto ou entrada. Leva 10 segundos e o painel se atualiza na hora.</p>
-        </div>
-      </div>
+      <h1 className="mb">Novo lançamento</h1>
 
       <form className="card stack" onSubmit={salvar} noValidate>
-        <div className="seg" role="group" aria-label="Tipo de lançamento" style={{ alignSelf: "flex-start" }}>
-          <button type="button" aria-pressed={kind === "saida"} onClick={() => trocarTipo("saida")}>Gasto (saída)</button>
+        <div className="seg seg-full" role="group" aria-label="Tipo de lançamento">
+          <button type="button" aria-pressed={kind === "saida"} onClick={() => trocarTipo("saida")}>Gasto</button>
           <button type="button" aria-pressed={kind === "entrada"} onClick={() => trocarTipo("entrada")}>Entrada</button>
         </div>
 
         <label className="field">
-          Valor (R$){modo === "parcelado" ? " total da compra" : ""}
+          {modo === "parcelado" ? "Valor total" : "Valor"}
           <input
             ref={valorRef}
             className="valor-grande num"
             inputMode="decimal"
             autoComplete="off"
-            placeholder="0,00"
+            placeholder="R$ 0,00"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
-            aria-describedby={parcelaValor ? "parcela-info" : undefined}
           />
         </label>
 
@@ -185,7 +207,7 @@ export default function LancarPage() {
           <input
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder={kind === "saida" ? "Ex.: Mercado, iFood, Aluguel, Uber" : "Ex.: Salário, Pix do João, Freela"}
+            placeholder={kind === "saida" ? "Mercado, iFood, Aluguel…" : "Salário, Freela, Pix…"}
             autoComplete="off"
             enterKeyHint="next"
           />
@@ -198,9 +220,89 @@ export default function LancarPage() {
           </div>
         )}
 
+        {kind === "saida" && (
+          <div className="pay-grid" role="group" aria-label="Forma de pagamento">
+            <button type="button" className="pay-opt" aria-pressed={pagamento === "debito"} onClick={() => setPagamento("debito")}>
+              <Icon name="pix" /><span>Pix ou débito</span><small>sai agora</small>
+            </button>
+            <button type="button" className="pay-opt" aria-pressed={pagamento === "credito"} onClick={() => setPagamento("credito")}>
+              <Icon name="card" /><span>Crédito</span><small>paga na fatura</small>
+            </button>
+          </div>
+        )}
+
+        {credito && (
+          <div className="stack cartao-box">
+            <div className="chips" style={{ marginBottom: 0 }} aria-label="Cartão">
+              {cartoes.map((c) => (
+                <button key={c.id} type="button" className="pill chip" aria-pressed={cartaoId === c.id} onClick={() => { setCartaoId(c.id); setEditarDias(false); }}>
+                  <Icon name="card" />{c.nome}
+                </button>
+              ))}
+              <button type="button" className="pill chip" aria-pressed={cartaoId === "__novo__"} onClick={() => { setCartaoId("__novo__"); setEditarDias(false); }}>
+                <Icon name="plus" />Novo cartão
+              </button>
+            </div>
+            {cartaoId === "__novo__" && (
+              <label className="field">
+                Nome do cartão
+                <input value={novoCartao.nome} onChange={(e) => setNovoCartao({ ...novoCartao, nome: e.target.value })} placeholder="Nubank, Itaú…" />
+              </label>
+            )}
+            {(cartaoId === "__novo__" || editarDias) && (
+              <div className="form-grid dias-grid">
+                <label className="field">
+                  Fecha dia
+                  <input inputMode="numeric" placeholder="3" value={novoCartao.fecha} onChange={(e) => setNovoCartao({ ...novoCartao, fecha: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
+                </label>
+                <label className="field">
+                  Vence dia
+                  <input inputMode="numeric" placeholder="10" value={novoCartao.vence} onChange={(e) => setNovoCartao({ ...novoCartao, vence: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
+                </label>
+              </div>
+            )}
+            {fatura && (
+              <div className="fatura-info">
+                <span>Fatura de <strong>{formatMonth(fatura.month).split(" ")[0]}</strong> · vence {formatDateShort(fatura.due)}</span>
+                {cartao && cartaoId !== "__novo__" && !editarDias && (
+                  <button type="button" className="link-sm" onClick={abrirDias}>ajustar dias</button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {kind === "saida" && (
+          <div className="seg seg-full" role="group" aria-label="Forma do gasto">
+            <button type="button" aria-pressed={modo === "avista"} onClick={() => setModo("avista")}>À vista</button>
+            <button type="button" aria-pressed={modo === "parcelado"} onClick={() => setModo("parcelado")}>Parcelado</button>
+            <button type="button" aria-pressed={modo === "fixo"} onClick={() => setModo("fixo")}>Todo mês</button>
+          </div>
+        )}
+        {kind === "saida" && modo === "parcelado" && (
+          <label className="field">
+            Parcelas
+            <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
+              {Array.from({ length: MAX_INSTALLMENTS - 1 }, (_, i) => i + 2).map((n) => (
+                <option key={n} value={n}>{n}x{Number.isFinite(valorNum) && valorNum > 0 ? ` de ${formatBRL(valorNum / n)}` : ""}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {kind === "saida" && modo === "fixo" && (
+          <label className="field">
+            Repetir por
+            <select value={meses} onChange={(e) => setMeses(Number(e.target.value))}>
+              {[3, 6, 12, 24, 36].map((n) => (
+                <option key={n} value={n}>{n} meses</option>
+              ))}
+            </select>
+          </label>
+        )}
+
         <div className="form-grid">
           <label className="field">
-            Categoria{!categoriaTocada && descricao ? " (sugerida)" : ""}
+            Categoria{!categoriaTocada && descricao ? " · sugerida" : ""}
             <CategorySelect
               kind={kind}
               value={categoriaFinal}
@@ -212,81 +314,25 @@ export default function LancarPage() {
             />
           </label>
           <label className="field">
-            Data
+            {credito ? "Data da compra" : "Data"}
             <input type="date" value={data} onChange={(e) => setData(e.target.value)} />
           </label>
         </div>
         {categoriaTocada && descricao.trim() && (
           <label className="check">
             <input type="checkbox" checked={lembrar} onChange={(e) => setLembrar(e.target.checked)} />
-            Usar {sub.nome} sempre que eu escrever “{descricao.trim()}”
+            Sempre usar {sub.nome} para “{descricao.trim()}”
           </label>
         )}
 
-        <label className="field">
-          {kind === "saida" ? "Pago com" : "Recebido em"}
-          <select value={contaId || (accounts.length ? accounts[0].id : "__nova__")} onChange={(e) => setContaId(e.target.value)}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.nome} · {TIPO_LABEL[a.tipo]}</option>
+        {!credito && contas.length > 1 && (
+          <div className="chips" style={{ marginBottom: 0 }} aria-label={kind === "saida" ? "Pago com" : "Recebido em"}>
+            {contas.map((c) => (
+              <button key={c.id} type="button" className="pill chip" aria-pressed={contaId === c.id} onClick={() => setContaId(c.id)}>
+                <Icon name="wallet" />{c.nome}
+              </button>
             ))}
-            <option value="__nova__">+ Nova conta ou cartão…</option>
-          </select>
-        </label>
-        {contaId === "__nova__" && (
-          <div className="form-grid">
-            <label className="field">
-              Nome
-              <input value={novaConta} onChange={(e) => setNovaConta(e.target.value)} placeholder="Ex.: Nubank, Cartão Itaú, Dinheiro" />
-            </label>
-            <label className="field">
-              Tipo
-              <select value={novoTipo} onChange={(e) => setNovoTipo(e.target.value as TipoConta)}>
-                <option value="cartao">Cartão de crédito</option>
-                <option value="corrente">Conta / dinheiro</option>
-                <option value="investimento">Investimento</option>
-                <option value="reserva">Reserva de emergência</option>
-              </select>
-            </label>
           </div>
-        )}
-
-        {kind === "saida" && (
-          <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className="field" style={{ marginBottom: 6 }}>Como foi</legend>
-            <div className="seg" role="group" aria-label="Forma do gasto">
-              <button type="button" aria-pressed={modo === "avista"} onClick={() => setModo("avista")}>À vista</button>
-              <button type="button" aria-pressed={modo === "parcelado"} onClick={() => setModo("parcelado")}>Parcelado</button>
-              <button type="button" aria-pressed={modo === "fixo"} onClick={() => setModo("fixo")}>Fixo todo mês</button>
-            </div>
-            {modo === "parcelado" && (
-              <label className="field">
-                Parcelas
-                <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))}>
-                  {Array.from({ length: MAX_INSTALLMENTS - 1 }, (_, i) => i + 2).map((n) => (
-                    <option key={n} value={n}>{n}x</option>
-                  ))}
-                </select>
-                {parcelaValor !== null && (
-                  <span id="parcela-info" className="sub">{parcelas}x de {formatBRL(parcelaValor)}, uma em cada mês a partir da data escolhida.</span>
-                )}
-              </label>
-            )}
-            {modo === "fixo" && (
-              <label className="field">
-                Repetir por
-                <select value={meses} onChange={(e) => setMeses(Number(e.target.value))}>
-                  {[3, 6, 12, 24, 36].map((n) => (
-                    <option key={n} value={n}>{n} meses</option>
-                  ))}
-                </select>
-                <span className="sub">Para aluguel, escola, academia, assinaturas. Dá para mudar ou parar depois em Lançamentos.</span>
-              </label>
-            )}
-          </fieldset>
-        )}
-
-        {conta?.tipo === "cartao" && kind === "saida" && (
-          <p className="sub">Gasto no cartão conta no mês da compra (ou de cada parcela). Não lance o pagamento da fatura, senão o gasto conta duas vezes.</p>
         )}
 
         {erro && (
@@ -298,7 +344,7 @@ export default function LancarPage() {
 
         <button type="submit" className="btn btn-p" disabled={busy}>
           <Icon name="plus" />
-          {busy ? "Salvando…" : kind === "saida" ? "Lançar gasto" : "Lançar entrada"}
+          {busy ? "Salvando…" : kind === "saida" ? (credito ? "Lançar no crédito" : "Lançar gasto") : "Lançar entrada"}
         </button>
       </form>
 
@@ -325,14 +371,12 @@ export default function LancarPage() {
         </section>
       )}
 
-      <p className="sub mt">
-        <Icon name="spark" /> Dica: lance pela Siri ou por um ícone na tela de início, sem abrir o app.{" "}
-        <Link href="/atalho">Ativar o atalho do iPhone</Link>
-      </p>
+      <Link href="/atalho" className="siri-link mt">
+        <Icon name="mic" /> Lançar falando com a Siri
+      </Link>
 
       {transactions.length === 0 && feitos.length === 0 && (
         <div className="card stack mt">
-          <p className="muted">Quer ver como fica antes de começar?</p>
           <div><SampleDataButton className="btn btn-g" /></div>
           <DataLocationNote className="sub" />
         </div>
