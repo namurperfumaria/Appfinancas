@@ -234,7 +234,7 @@ export default function DashboardPage() {
           <div className="card">
             <div className="card-h">
               <h2>Receitas × despesas</h2>
-              <span className="sub">últimos {m.flow.length} meses</span>
+              <span className="sub">{m.flow.length === 1 ? "este mês" : `últimos ${m.flow.length} meses`}</span>
             </div>
             <IncomeExpenseChart data={m.flow} selected={month} />
           </div>
